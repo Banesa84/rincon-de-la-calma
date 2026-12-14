@@ -1,0 +1,172 @@
+/* =========================================================
+   Diseño adaptable: computador → tableta → celular
+   ========================================================= */
+
+/* ---------- Tableta (≤ 900px) ---------- */
+@media (max-width: 900px) {
+  .welcome { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 4px; }
+  .welcome__mascot { --monster-size: min(300px, 62vw); }
+  .welcome .bubble { text-align: left; }
+  .welcome .bubble::before {
+    left: 50%; top: -16px; transform: translateX(-50%);
+    border: 16px solid transparent; border-bottom-color: #fff; border-top: 0;
+  }
+  .welcome__actions { justify-content: center; }
+  .menu__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; }
+
+  .explorer__layout,
+  .quiz__play,
+  .intensity__layout { grid-template-columns: 1fr; }
+  .explorer__stage { grid-template-columns: minmax(110px, 170px) minmax(0, 1fr); }
+  .explorer__mascot { --monster-size: 170px; }
+  .intensity__stage { flex-direction: row; justify-content: center; }
+  .intensity__mascot { width: 200px; --monster-size: 200px; }
+}
+
+/* ---------- Celular (≤ 600px) ---------- */
+@media (max-width: 600px) {
+  html { font-size: 16px; }
+  .topbar { min-height: 64px; }
+  .icon-btn { width: 52px; height: 52px; }
+  .topbar__title { font-size: .95rem; }
+
+  .menu__head { flex-direction: column; text-align: center; gap: 4px; }
+  .menu__mascot { width: 120px; --monster-size: 120px; }
+  .menu__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .act-card__body { inset: 35% 9% 7% 9%; gap: .2em; }
+  .act-card .act-card__icon { width: 40%; }
+  .act-card__title { font-size: .98rem; }
+  .act-card__text { font-size: .76rem; }
+  .icon-btn--kit { width: 54px; height: 54px; }
+
+  .explorer__stage { grid-template-columns: 1fr; }
+  .explorer__mascot { position: static; margin: 0 auto; width: 150px; --monster-size: 150px; }
+  .emo-card { min-height: 124px; }
+  .emo-card__icon { width: 62px; height: 62px; }
+
+  .quiz__options { grid-template-columns: 1fr; }
+  .opt { min-height: 68px; }
+  .quiz__mascot { width: 32%; bottom: -30px; }
+  .progress li { width: 32px; height: 32px; }
+
+  .emo-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .keypad { gap: 6px; }
+  .key { min-height: 92px; border-radius: 16px; }
+  .intensity__stage { flex-direction: column; }
+  .intensity__mascot { width: 170px; --monster-size: 170px; }
+  .step__actions { justify-content: center; }
+  .step__actions .btn { flex: 1 1 auto; }
+
+  .btn--xl { font-size: 1.15em; min-height: 66px; }
+  .end__mascot { width: 180px; --monster-size: 180px; }
+}
+
+/* ---------- Pantallas bajas (celular o tableta en horizontal) ---------- */
+@media (max-height: 560px) and (orientation: landscape) {
+  .topbar { min-height: 58px; padding-top: 6px; padding-bottom: 4px; }
+  .welcome { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); text-align: left; }
+  .welcome__mascot { --monster-size: min(240px, 34vw); }
+  .welcome__title { font-size: clamp(2rem, 1rem + 4vw, 3rem); }
+  .welcome .bubble { margin: 10px 0 14px; }
+  .calm__stage { width: min(42vh, 300px); }
+  .calm__instruction { min-height: 1.6em; }
+}
+
+/* ---------- Menos movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .screen, .screen.is-active { transition: opacity .2s ease, visibility 0s; transform: none; }
+  .cloud, .kcloud, .sc-rain line, .sc-stink path, .sc-glow, .sc-bounce, .opt.is-hint { animation: none !important; }
+  .opt.is-hint { box-shadow: 0 5px 0 var(--c-d), 0 0 0 6px var(--c); }
+  /* La respiración se mantiene (es la guía de la actividad), pero sin rebotes */
+  .breath__core, .breath__ring { transition-timing-function: linear; }
+}
+
+/* ---------- Sistema de espacio y tipografía en celular ---------- */
+@media (max-width: 600px) {
+  .screen__inner { gap: var(--sp-4); }
+  .menu__text, .screen__head { padding: var(--sp-3) var(--sp-4); }
+  .menu__grid { gap: var(--sp-3); }
+  .act-card__body { inset: 34% 8% 7% 8%; gap: var(--sp-1); }
+  .act-card .act-card__icon { width: 36%; }
+  .act-card__title { font-size: 1rem; }
+  .act-card__text { font-size: .875rem; line-height: 1.25; }
+  .bubble { padding: var(--sp-3) var(--sp-4); }
+  .welcome .bubble { margin: var(--sp-4) 0; }
+  .card { padding: var(--sp-4); }
+  .keypad { gap: var(--sp-1); }
+
+  /* La tabla de la guía se lee como fichas, sin desplazarse de lado */
+  .guide table { min-width: 0; }
+  .guide thead { display: none; }
+  .guide tr { display: block; padding: var(--sp-3) 0; border-bottom: 2px solid var(--line); }
+  .guide td { display: block; padding: var(--sp-1) 0; border: 0; }
+  .guide td::before { display: block; font-weight: 800; font-size: .85em; color: var(--green-d); }
+  .guide td:nth-child(1) { font-weight: 800; font-size: 1.05em; }
+  .guide td:nth-child(2)::before { content: "Categoría"; }
+  .guide td:nth-child(3)::before { content: "Qué observar"; }
+}
+@media (max-width: 600px) {
+  .act-card__text { font-size: .9375rem; line-height: 1.3; }
+  .act-card__title { line-height: 1.25; }
+  .btn { padding: var(--sp-3) var(--sp-5); }
+}
+@media (max-width: 600px) {
+  .act-card__body { inset: 33% 7% 6% 7%; }
+  .act-card .act-card__icon { width: 30%; }
+}
+@media (max-width: 360px) {
+  .act-card__title { font-size: .9375rem; }
+  .act-card__text { font-size: .875rem; }
+}
+@media (max-width: 360px) {
+  .act-card .act-card__icon { width: 26%; }
+  .act-card__text { line-height: 1.25; }
+}
+
+/* ---------- Barra superior con dos controles de sonido ---------- */
+.topbar .icon-btn { flex-shrink: 0; }
+@media (max-width: 480px) {
+  /* El nombre ya aparece en la bienvenida: aquí se oculta a la vista
+     (sigue disponible para lectores de pantalla) para dejar sitio a los botones */
+  .topbar__title {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  #btn-ambient { margin-left: auto; }
+}
+
+/* ---------- Rincón de la calma en tableta y celular ---------- */
+@media (max-width: 900px) {
+  .calm__layout { grid-template-columns: 1fr; gap: var(--sp-4); max-width: 560px; }
+  .calm__stage { width: min(72vw, 34vh, 34dvh, 320px); }
+  .calm__mascot { --monster-size: 190px; }
+}
+@media (max-width: 600px) {
+  .calm__panel { padding: var(--sp-4); gap: var(--sp-3); }
+  .calm__modes { margin-top: 0; }
+  .calm__mode { min-height: 60px; font-size: 1rem; padding: var(--sp-2); }
+  .calm__mode-icon { width: 38px; height: 38px; }
+  .calm__mode-icon svg { width: 28px; height: 28px; }
+  .calm__instruction { min-height: 2.8em; font-size: 1.15rem; }
+  .calm__instruction svg { width: 36px; height: 36px; }
+
+}
+/* Celular o tableta en horizontal: círculo y panel lado a lado */
+@media (max-height: 560px) and (orientation: landscape) {
+  .calm__layout { grid-template-columns: auto minmax(300px, 1fr); max-width: 900px; }
+  .calm__stage { width: min(56vh, 260px); }
+}
+@media (max-width: 600px) {
+  /* En celular el círculo se achica para que «Empezar» quede a la vista sin desplazar */
+  .calm { gap: var(--sp-3); }
+  .calm__layout { gap: var(--sp-3); }
+  .calm__stage { width: min(58vw, 27vh, 27dvh, 230px); }
+  .calm__mascot { --monster-size: 150px; }
+  .calm__count { font-size: 1.3rem; bottom: 0; }
+  .calm__label { font-size: 1rem; }
+}

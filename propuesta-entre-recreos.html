@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta para Entre recreos · Mecánicas nuevas</title>
+<meta name="theme-color" content="#c2333f">
+<!--
+  PROPUESTA (Fase 2 del plan de juegos) para la web «Entre recreos».
+  No modifica el juego de la compañera: es una página aparte para mostrarle
+  las mecánicas propuestas. Todo el código (HTML, CSS y JS) está en este archivo
+  y usa los mismos estilos de botones y tarjetas, para que se pueda copiar
+  dentro de su web si ella está de acuerdo.
+  Reglas: no hay puntaje, no se penaliza, no se guarda nada y siempre se puede salir.
+-->
+<style>
+:root{font-family:system-ui,sans-serif;color:#221d3e;background:#fff6f4;--purple:#b3303c;--line:#f0d6d2;--ink:#221d3e;--soft:#fff0ee}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1040px;margin:auto;padding:14px 22px 40px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.05;letter-spacing:-.04em}
+h2{font-size:1.4rem}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tag{display:inline-block;background:#fff;border:1px dashed var(--purple);color:#8f2430;border-radius:99px;padding:5px 12px;font-size:.85rem;font-weight:800}
+.ova-back{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:24px;background:#fff;border:1px solid #e9bdb7;color:#8f2430;font-weight:800;text-decoration:none}
+.sub{color:#5d4d55;line-height:1.5;margin:10px 0 18px}
+button{background:#fff;color:var(--ink);border:1px solid #e3b9b3;border-radius:12px;font:inherit;font-weight:700;padding:10px 15px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){background:var(--soft)}
+button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+button.primary:hover:not(:disabled){background:#8f2430}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #d2566a;outline-offset:3px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button[aria-selected=true]{background:var(--purple);border-color:var(--purple);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.chapter{color:var(--purple);font-size:.85rem;font-weight:800;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.scene{background:linear-gradient(160deg,#ffe3df,#fff6f4);border-radius:16px;padding:14px;line-height:1.5;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nube{display:flex;gap:10px;align-items:center;background:#fff0ee;border-radius:14px;padding:9px 12px;margin-top:12px;line-height:1.45}
+.nube img{width:62px;flex:none;animation:float 2s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-5px)}}
+.help{color:#6b5a62;font-size:.88rem;margin-top:10px}
+
+/* ----- Arma tu frase ----- */
+.sentence{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.slot{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 10px;border-radius:14px;border:2px dashed #e3b9b3;background:#fffafa;transition:background .2s,border-color .2s}
+.slot b{flex:none;color:#8f2430;min-width:92px}
+.slot.over{background:#ffe3df;border-color:var(--purple)}
+.slot.full{border-style:solid}
+.slot .ph{color:#a08f96;font-style:italic}
+.bank{display:flex;flex-direction:column;gap:10px}
+.bank h3{font-size:.95rem;color:#8f2430}
+.blocks{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+.block{border-radius:99px;padding:8px 14px;min-height:40px;cursor:grab;touch-action:none;user-select:none}
+.block[data-part=siento]{background:#ffe3df;border-color:#e9a59b}
+.block[data-part=cuando]{background:#fff2cf;border-color:#e6c46b}
+.block[data-part=necesito]{background:#e4f4ee;border-color:#8cc7ad}
+.block.used{opacity:.45}
+.slot .block{cursor:pointer}
+.say{margin-top:12px}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;line-height:1.5;margin-top:10px}
+.bubble .who{font-weight:850;color:#8f2430;display:block;margin-bottom:3px}
+.bubble.me{background:#ffe3df;border-color:#e9a59b}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 8px 18px #0002}
+
+/* ----- Pausa de 10 segundos ----- */
+.pause{display:grid;place-items:center;gap:12px;padding:10px 0}
+.ring{position:relative;width:min(240px,62vw);aspect-ratio:1;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:#f3dcd8;stroke-width:10}
+.ring .prog{fill:none;stroke:var(--purple);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ball{width:38%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffd0c9,#e0604f);transform:scale(.6);transition:transform 4s ease-in-out;box-shadow:0 0 0 12px #ffe3df}
+.ball.in{transform:scale(1.35);transition-duration:4s}
+.ball.out{transform:scale(.6);transition-duration:6s}
+.count{position:absolute;font-size:2.4rem;font-weight:900;color:#fff;text-shadow:0 2px 6px #8f243088}
+.phase{font-weight:800;font-size:1.15rem;color:#8f2430;min-height:1.4em}
+.options{display:grid;gap:8px;margin-top:10px}
+.options button{text-align:left}
+.options .extra{border:2px solid #2c8a67;background:#edf7f3}
+.options .extra small{display:block;color:#2c6a50;font-weight:700}
+.outcome{margin-top:12px;padding:12px 14px;border-radius:14px;background:#edf7f3;line-height:1.5}
+
+/* ----- Cartas de estrategia ----- */
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.scard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:16px;border:2px solid #e3b9b3;background:linear-gradient(170deg,#fff,#ffe9e5);min-height:130px;text-align:center}
+.scard .ico{font-size:2rem}
+.scard small{font-weight:600;color:#6b5a62;font-size:.8rem}
+.scard[aria-pressed=true]{background:linear-gradient(170deg,#fff,#ffd4cc);border-color:var(--purple);transform:translateY(-4px)}
+.scard.used{opacity:.55}
+/* ----- Ponte en sus zapatos ----- */
+.views{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.views button[aria-pressed=true]{background:var(--purple);border-color:var(--purple);color:#fff}
+.think{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px 16px;line-height:1.5;margin-top:8px}
+.think::before{content:"💭";position:absolute;top:-16px;left:14px;font-size:1.4rem}
+.think dt{font-weight:850;color:#8f2430;margin-top:6px}
+.think dd{margin:2px 0 0}
+.seen{font-size:.88rem;color:#6b5a62;margin-top:8px}
+/* ----- ¿Ayuda o no ayuda? ----- */
+.thought{position:relative;margin:14px auto;max-width:440px;padding:22px 20px;border-radius:22px;background:#fff;border:2px solid var(--line);font-size:1.25rem;font-weight:800;text-align:center;box-shadow:0 8px 20px #b3303c22;touch-action:none;user-select:none;cursor:grab;transition:transform .25s}
+.thought.left{transform:translateX(-30px) rotate(-6deg)}
+.thought.right{transform:translateX(30px) rotate(6deg)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bins button{min-height:64px}
+.bin-yes{background:#edf7f3!important;border-color:#2c8a67!important}
+.bin-no{background:#fff2cf!important;border-color:#e6c46b!important}
+.reframe{margin-top:12px;padding:12px 14px;border-radius:14px;background:#edf7f3;line-height:1.5}
+.piles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.piles ul{margin:.4em 0 0;padding-left:1.1em;line-height:1.45;font-size:.92rem}
+
+/* ----- Clima del aula ----- */
+.sky{position:relative;border-radius:18px;padding:16px;min-height:150px;display:flex;align-items:center;gap:14px;transition:background 1s;overflow:hidden}
+.sky[data-c="0"]{background:linear-gradient(160deg,#5b5f78,#8d8fa6)}
+.sky[data-c="1"]{background:linear-gradient(160deg,#8796ad,#b8c3d2)}
+.sky[data-c="2"]{background:linear-gradient(160deg,#b8c8d8,#e2e9f0)}
+.sky[data-c="3"]{background:linear-gradient(160deg,#a9daf5,#e8f6ff)}
+.sky[data-c="4"]{background:linear-gradient(160deg,#7fcdf5,#fff2b8)}
+.sky .wx{font-size:4.2rem;line-height:1;transition:transform .5s}
+.sky.bump .wx{transform:scale(1.2) rotate(-8deg)}
+.sky strong{display:block;font-size:1.3rem}
+.sky[data-c="0"],.sky[data-c="1"]{color:#fff}
+.meter{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+.meter span{text-align:center;font-size:1.3rem;padding:4px 0;border-radius:10px;background:#f6eceb;opacity:.45}
+.meter span.on{opacity:1;background:#fff;box-shadow:0 0 0 2px var(--purple)}
+.trail{display:flex;flex-wrap:wrap;gap:4px;font-size:1.4rem;margin-top:8px}
+.repair{border:2px solid #2c8a67;background:#edf7f3}
+.repair .chapter{color:#2c6a50}
+/* ----- Rebobinar ----- */
+.rewind{display:inline-block;transition:transform .6s}
+.rewinding .rewind{transform:rotate(-360deg)}
+.rewinding #r-play{animation:rew .5s ease-in-out}
+@keyframes rew{0%{opacity:1;transform:none}50%{opacity:.2;transform:translateX(-18px)}100%{opacity:1;transform:none}}
+.ending{margin-top:12px;padding:14px;border-radius:16px;background:#fff7e8;border:2px solid #e6c46b;line-height:1.5}
+.ending h3{font-size:1.1rem;margin-bottom:4px}
+.options button.seen-opt::after{content:" · ya lo viste";font-weight:600;color:#8f2430;font-size:.85rem}
+.log{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.log li{padding:10px 12px;border-radius:14px;background:#f6eceb;color:#9a8a90;line-height:1.4}
+.log li.found{background:#fff7e8;color:var(--ink)}
+.log li small{display:block;color:#6b5a62}
+
+/* ----- Antes de responder ----- */
+.steps{display:flex;gap:6px;margin:10px 0 4px}
+.steps span{flex:1;text-align:center;padding:6px;border-radius:99px;background:#f6eceb;color:#9a8a90;font-weight:800;font-size:.85rem}
+.steps span.on{background:var(--purple);color:#fff}
+.steps span.ok{background:#edf7f3;color:#2c6a50}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border-radius:99px}
+.chips button[aria-pressed=true]{background:#ffe3df;border-color:var(--purple);box-shadow:0 0 0 2px var(--purple) inset}
+.named{margin-top:10px;padding:10px 12px;border-radius:14px;background:#fff7e8;line-height:1.45}
+
+@media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:10px 12px 30px}.slot b{min-width:74px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span class="tag">Propuesta · no es parte del juego todavía</span>
+    <a class="ova-back" href="index.html">← Menú del OVA</a>
+  </div>
+  <h1>Entre recreos: ocho mecánicas nuevas</h1>
+  <p class="sub">Ocho ideas para conversar con la autora de Entre recreos. Ninguna tiene puntaje ni castiga: muestran qué pasa y dejan probar otra vez.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-frase" aria-selected="true" aria-controls="panel-frase">Arma tu frase</button>
+    <button role="tab" id="tab-pausa" aria-selected="false" aria-controls="panel-pausa">Pausa de 10 segundos</button>
+    <button role="tab" id="tab-cartas" aria-selected="false" aria-controls="panel-cartas">Cartas de estrategia</button>
+    <button role="tab" id="tab-zapatos" aria-selected="false" aria-controls="panel-zapatos">Ponte en sus zapatos</button>
+    <button role="tab" id="tab-ayuda" aria-selected="false" aria-controls="panel-ayuda">¿Ayuda o no ayuda?</button>
+    <button role="tab" id="tab-clima" aria-selected="false" aria-controls="panel-clima">Clima del aula</button>
+    <button role="tab" id="tab-rebobinar" aria-selected="false" aria-controls="panel-rebobinar">Rebobinar: ¿y si…?</button>
+    <button role="tab" id="tab-siento" aria-selected="false" aria-controls="panel-siento">Antes de responder</button>
+  </div>
+
+  <!-- ============ ARMA TU FRASE ============ -->
+  <section id="panel-frase" role="tabpanel" aria-labelledby="tab-frase">
+    <div class="grid">
+      <div class="card">
+        <p class="chapter" id="f-count">Situación 1 de 3</p>
+        <h2 id="f-title"></h2>
+        <p class="scene" id="f-scene"></p>
+        <p><strong>Arma un mensaje en primera persona.</strong> Arrastra un bloque a cada parte, o tócalo.</p>
+        <div class="sentence" id="f-sentence"></div>
+        <div class="row say">
+          <button class="primary" id="f-say" disabled>Decirlo</button>
+          <button id="f-clear">Empezar la frase de nuevo</button>
+        </div>
+        <div id="f-talk" aria-live="polite"></div>
+      </div>
+      <div class="card bank" id="f-bank"></div>
+    </div>
+  </section>
+
+  <!-- ============ PAUSA DE 10 SEGUNDOS ============ -->
+  <section id="panel-pausa" role="tabpanel" aria-labelledby="tab-pausa" hidden>
+    <div class="grid">
+      <div class="card">
+        <p class="chapter" id="p-count">Momento 1 de 2</p>
+        <h2 id="p-title"></h2>
+        <p class="scene" id="p-scene"></p>
+        <div class="nube"><img src="assets/entre-recreos/nube.webp" alt=""><span id="p-nube">Antes de responder, hagamos una pausa de 10 segundos. Sigue el círculo con tu respiración.</span></div>
+      </div>
+      <div class="card">
+        <div class="pause">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="p-prog" cx="60" cy="60" r="52"/></svg>
+            <div class="ball" id="p-ball"></div>
+            <span class="count" id="p-num" aria-hidden="true">10</span>
+          </div>
+          <p class="phase" id="p-phase" aria-live="polite">Cuando quieras, empieza la pausa.</p>
+          <div class="row">
+            <button class="primary" id="p-start">Empezar la pausa</button>
+            <button id="p-skip">Ir a las opciones</button>
+          </div>
+        </div>
+        <div id="p-choices" hidden>
+          <p class="question"><strong>¿Qué haces?</strong></p>
+          <div class="options" id="p-options"></div>
+          <div id="p-outcome" aria-live="polite"></div>
+          <div class="row" style="margin-top:12px"><button id="p-next" class="primary" hidden>Siguiente momento</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ============ CARTAS DE ESTRATEGIA ============ -->
+  <section id="panel-cartas" role="tabpanel" aria-labelledby="tab-cartas" hidden>
+    <div class="grid">
+      <div class="card">
+        <p class="chapter" id="c-count">Escena 1 de 2</p>
+        <h2 id="c-title"></h2>
+        <p class="scene" id="c-scene"></p>
+        <div id="c-result" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <p class="chapter">Tus cartas de estrategia</p>
+        <p class="help" style="margin-top:0">En el juego completo, cada carta se gana al usar esa estrategia en un capítulo. Aquí ya las tienes todas. Juega una carta para abrir otro camino.</p>
+        <div class="hand" id="c-hand"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PONTE EN SUS ZAPATOS ============ -->
+  <section id="panel-zapatos" role="tabpanel" aria-labelledby="tab-zapatos" hidden>
+    <div class="grid">
+      <div class="card">
+        <p class="chapter" id="z-count">Escena 1 de 2</p>
+        <h2 id="z-title"></h2>
+        <p class="scene" id="z-scene"></p>
+        <p><strong>Vuelve a mirar la escena desde los zapatos de otra persona.</strong></p>
+        <div class="views" id="z-views" role="group" aria-label="Personajes"></div>
+      </div>
+      <div class="card">
+        <div id="z-view" aria-live="polite"></div>
+        <div id="z-end"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ¿AYUDA O NO AYUDA? ============ -->
+  <section id="panel-ayuda" role="tabpanel" aria-labelledby="tab-ayuda" hidden>
+    <div class="grid">
+      <div class="card">
+        <p class="chapter" id="a-count">Pensamiento 1 de 8</p>
+        <h2>¿Este pensamiento me ayuda a seguir?</h2>
+        <p class="help" style="margin-top:6px">Aquí no se clasifican emociones: todas valen. Se clasifican <strong>pensamientos</strong>. Desliza la tarjeta o usa los botones.</p>
+        <div class="thought" id="a-card"></div>
+        <div class="bins">
+          <button class="bin-no" id="a-no">← No me ayuda</button>
+          <button class="bin-yes" id="a-yes">Me ayuda →</button>
+        </div>
+        <div id="a-reframe" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <p class="chapter">Mis pilas</p>
+        <div class="piles">
+          <div><strong>Me ayuda</strong><ul id="a-pile-yes"></ul></div>
+          <div><strong>No me ayuda (y cómo cambiarlo)</strong><ul id="a-pile-no"></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLIMA DEL AULA ============ -->
+  <section id="panel-clima" role="tabpanel" aria-labelledby="tab-clima" hidden>
+    <div class="grid">
+      <div class="card" id="k-card">
+        <p class="chapter" id="k-count">Un día en el salón</p>
+        <h2 id="k-title"></h2>
+        <p class="scene" id="k-scene"></p>
+        <div class="options" id="k-options"></div>
+        <div id="k-result" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <p class="chapter">El clima del salón</p>
+        <div class="sky" id="k-sky" data-c="3"><span class="wx" id="k-wx" aria-hidden="true">⛅</span><div><strong id="k-name"></strong><span id="k-desc"></span></div></div>
+        <div class="meter" id="k-meter" aria-hidden="true"></div>
+        <p class="help">El clima no es una nota. Muestra cómo se siente el grupo con lo que pasa. Nunca vuelve a empezar: si se pone tormentoso, la historia muestra cómo repararlo.</p>
+        <p class="chapter" style="margin-top:12px">Así va el día</p>
+        <div class="trail" id="k-trail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REBOBINAR ============ -->
+  <section id="panel-rebobinar" role="tabpanel" aria-labelledby="tab-rebobinar" hidden>
+    <div class="grid">
+      <div class="card" id="r-play">
+        <p class="chapter" id="r-count">Historia 1 de 2</p>
+        <h2 id="r-title"></h2>
+        <p class="scene" id="r-scene"></p>
+        <div class="options" id="r-options"></div>
+        <div id="r-result" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <p class="chapter">📓 Mi bitácora de finales</p>
+        <p class="help" style="margin-top:0" id="r-found"></p>
+        <ul class="log" id="r-log"></ul>
+        <p class="help">Rebobinar no es volver a empezar por un error: es mirar por curiosidad qué habría pasado. Nada se guarda al cerrar la página.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANTES DE RESPONDER: ¿QUÉ SIENTO? ============ -->
+  <section id="panel-siento" role="tabpanel" aria-labelledby="tab-siento" hidden>
+    <div class="grid">
+      <div class="card">
+        <p class="chapter" id="q-count">Momento 1 de 2</p>
+        <h2 id="q-title"></h2>
+        <p class="scene" id="q-scene"></p>
+        <div id="q-result" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <p class="chapter">Antes de responder: ¿qué siento?</p>
+        <div class="steps" aria-hidden="true"><span id="q-s1">1 · Mi cuerpo</span><span id="q-s2">2 · Su nombre</span><span id="q-s3">3 · Responder</span></div>
+        <div id="q-work" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props, ...kids) => {
+    const n = document.createElement(tag);
+    Object.entries(props || {}).forEach(([k, v]) => {
+      if (k === 'class') n.className = v;
+      else if (k === 'dataset') Object.assign(n.dataset, v);
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    });
+    kids.forEach((c) => n.append(c));
+    return n;
+  };
+
+  /* ---------- Pestañas ---------- */
+  document.querySelectorAll('[role=tab]').forEach((t) => t.addEventListener('click', () => {
+    document.querySelectorAll('[role=tab]').forEach((o) => {
+      const on = o === t;
+      o.setAttribute('aria-selected', on);
+      $(o.getAttribute('aria-controls')).hidden = !on;
+    });
+    stopPause();
+  }));
+
+  /* =========================================================
+     ARMA TU FRASE
+     Tres partes: «Siento… / cuando… / y necesito…».
+     El bloque que habla de la persona («cuando tú siempre…») no se
+     castiga: el personaje se defiende y Nube invita a contar solo lo que pasó.
+     ========================================================= */
+  const SIENTO = ['enojo', 'frustración', 'tristeza', 'vergüenza', 'preocupación'];
+  const FRASES = [
+    {
+      who: 'Mateo', title: 'La presentación',
+      scene: 'Mateo cambió tu parte de la presentación del grupo sin avisarte. Mañana la tienen que presentar.',
+      cuando: [
+        { t: 'cambian mi parte sin avisarme' },
+        { t: 'no me preguntan antes de cambiar algo que hice' },
+        { t: 'tú siempre lo arruinas todo', blame: true }
+      ],
+      necesito: [
+        { t: 'que me pregunten antes', r: 'Tienes razón, debí preguntarte. ¿La revisamos juntos ahora?' },
+        { t: 'que revisemos juntos los cambios', r: 'Vale, te muestro lo que cambié y decidimos entre los dos.' },
+        { t: 'un momento para pensar qué hacemos', r: 'Está bien. Cuando quieras lo hablamos.' }
+      ],
+      defend: '¡Yo no lo arruino todo! Solo quería ayudar…'
+    },
+    {
+      who: 'Valeria', title: 'El partido del recreo',
+      scene: 'En el partido del recreo, Valeria nunca te pasa el balón, aunque estás libre.',
+      cuando: [
+        { t: 'no me pasan el balón en el partido' },
+        { t: 'juego y siento que no me tienen en cuenta' },
+        { t: 'tú eres una egoísta', blame: true }
+      ],
+      necesito: [
+        { t: 'participar en las jugadas', r: 'No me había dado cuenta. En la próxima te la paso.' },
+        { t: 'que me avisen si hago algo mal', r: 'No haces nada mal, es que me emociono. Te miro más.' },
+        { t: 'que juguemos como equipo', r: 'Sí, de una. Hagamos una jugada en equipo.' }
+      ],
+      defend: '¿Egoísta yo? Pues entonces juega con otros.'
+    },
+    {
+      who: 'Lucía', title: 'Los colores',
+      scene: 'Lucía tomó tus colores nuevos de la maleta sin pedírtelos y uno se partió.',
+      cuando: [
+        { t: 'toman mis cosas sin pedirlas' },
+        { t: 'se daña algo que cuido mucho' },
+        { t: 'tú no respetas nada de nadie', blame: true }
+      ],
+      necesito: [
+        { t: 'que me pidan las cosas antes', r: 'Perdón, debí pedírtelos. La próxima te pregunto.' },
+        { t: 'que busquemos cómo arreglarlo', r: 'Te presto uno mío mientras tanto, ¿te sirve?' },
+        { t: 'un ratito para calmarme', r: 'Bueno, te espero. Perdón por tomarlos.' }
+      ],
+      defend: '¡Ay, no es para tanto! Solo es un color.'
+    }
+  ];
+
+  let fi = 0, pick = {};
+  function partLabel(p) { return p === 'siento' ? 'Siento…' : p === 'cuando' ? 'cuando…' : 'y necesito…'; }
+
+  function showFrase() {
+    const f = FRASES[fi];
+    pick = {};
+    $('f-count').textContent = 'Situación ' + (fi + 1) + ' de ' + FRASES.length;
+    $('f-title').textContent = f.title;
+    $('f-scene').textContent = f.scene;
+    $('f-talk').innerHTML = '';
+    const sentence = $('f-sentence');
+    sentence.innerHTML = '';
+    ['siento', 'cuando', 'necesito'].forEach((p) => {
+      sentence.append(el('div', { class: 'slot', dataset: { part: p } }, el('b', {}, partLabel(p)), el('span', { class: 'ph' }, 'Arrastra aquí')));
+    });
+    const bank = $('f-bank');
+    bank.innerHTML = '';
+    bank.append(el('p', { class: 'chapter' }, 'Bloques'));
+    [['siento', SIENTO.map((t) => ({ t }))], ['cuando', f.cuando], ['necesito', f.necesito]].forEach(([p, list]) => {
+      const box = el('div', { class: 'blocks' });
+      shuffle(list.slice()).forEach((b) => box.append(makeBlock(p, b)));
+      bank.append(el('div', {}, el('h3', {}, partLabel(p)), box));
+    });
+    bank.append(el('p', { class: 'help' }, 'Un mensaje en primera persona cuenta lo que siento y lo que pasó, sin atacar a la otra persona.'));
+    refresh();
+  }
+
+  function makeBlock(part, b) {
+    const n = el('button', { class: 'block', type: 'button', dataset: { part } }, b.t);
+    n._b = b;
+    n.addEventListener('click', () => put(part, b));
+    dragify(n, part, b);
+    return n;
+  }
+
+  function put(part, b) {
+    pick[part] = b;
+    const slot = document.querySelector('.slot[data-part=' + part + ']');
+    slot.innerHTML = '';
+    slot.append(el('b', {}, partLabel(part)), el('button', { class: 'block', type: 'button', dataset: { part }, onclick: () => { delete pick[part]; showSlotEmpty(slot, part); refresh(); } , title: 'Quitar' }, b.t + ' ✕'));
+    slot.classList.add('full');
+    $('f-talk').innerHTML = '';
+    refresh();
+  }
+  function showSlotEmpty(slot, part) {
+    slot.innerHTML = '';
+    slot.classList.remove('full');
+    slot.append(el('b', {}, partLabel(part)), el('span', { class: 'ph' }, 'Arrastra aquí'));
+  }
+  function refresh() {
+    $('f-say').disabled = !(pick.siento && pick.cuando && pick.necesito);
+    document.querySelectorAll('#f-bank .block').forEach((n) => n.classList.toggle('used', pick[n.dataset.part] === n._b));
+  }
+
+  // Arrastrar con dedo o ratón
+  function dragify(n, part, b) {
+    let ghost = null, over = null, moved = false, down = false, x0 = 0, y0 = 0;
+    n.addEventListener('pointerdown', (e) => {
+      x0 = e.clientX; y0 = e.clientY; moved = false; down = true;
+      try { n.setPointerCapture(e.pointerId); } catch (err) { /* sin captura también funciona */ }
+    });
+    n.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      if (!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 8) return;
+      if (!moved) { moved = true; ghost = n.cloneNode(true); ghost.classList.add('ghost'); document.body.append(ghost); }
+      ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+      ghost.style.display = 'none';
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      ghost.style.display = '';
+      const s = t && t.closest('.slot[data-part=' + part + ']');
+      if (s !== over) { over && over.classList.remove('over'); over = s; over && over.classList.add('over'); }
+    });
+    const end = () => {
+      down = false;
+      if (ghost) { ghost.remove(); ghost = null; }
+      if (over) { over.classList.remove('over'); over = null; put(part, b); }
+    };
+    n.addEventListener('pointerup', end);
+    n.addEventListener('pointercancel', end);
+    n.addEventListener('click', (e) => { if (moved) { e.stopImmediatePropagation(); moved = false; } }, true);
+  }
+
+  $('f-clear').addEventListener('click', () => {
+    pick = {};
+    document.querySelectorAll('.slot').forEach((s) => showSlotEmpty(s, s.dataset.part));
+    $('f-talk').innerHTML = '';
+    refresh();
+  });
+
+  $('f-say').addEventListener('click', () => {
+    const f = FRASES[fi];
+    const said = 'Siento ' + pick.siento.t + ' cuando ' + pick.cuando.t + ', y necesito ' + pick.necesito.t + '.';
+    const talk = $('f-talk');
+    talk.innerHTML = '';
+    talk.append(el('p', { class: 'bubble me' }, el('span', { class: 'who' }, 'Tú'), said));
+    const blame = pick.cuando.blame;
+    talk.append(el('p', { class: 'bubble' }, el('span', { class: 'who' }, f.who), blame ? f.defend : pick.necesito.r));
+    const tip = blame
+      ? 'Mira cómo reaccionó ' + f.who + '. La parte «cuando…» habló de la persona y no de lo que pasó. ¿Pruebas a cambiar solo ese bloque?'
+      : 'Contaste lo que sentiste, lo que pasó y lo que necesitas, sin atacar. Así es más fácil que la otra persona escuche.';
+    talk.append(el('div', { class: 'nube' }, el('img', { src: 'assets/entre-recreos/nube.webp', alt: '' }), el('span', {}, tip)));
+    const row = el('div', { class: 'row', style: 'margin-top:12px' });
+    if (fi < FRASES.length - 1) row.append(el('button', { class: 'primary', type: 'button', onclick: () => { fi++; showFrase(); } }, 'Siguiente situación'));
+    else row.append(el('button', { class: 'primary', type: 'button', onclick: () => { fi = 0; showFrase(); } }, 'Volver a empezar'));
+    talk.append(row);
+  });
+
+  /* =========================================================
+     PAUSA DE 10 SEGUNDOS
+     Inhalar 4 s y exhalar 6 s antes de ver las opciones.
+     Saltar la pausa siempre se puede; quien la termina ve una
+     opción calmada extra (no se pierde nada por saltarla).
+     ========================================================= */
+  const PAUSAS = [
+    {
+      title: 'La diapositiva perdida',
+      scene: 'En plena presentación desaparece la parte de tu grupo. Lucía y Mateo empiezan a discutir. Sientes que la cara se te calienta.',
+      options: [
+        { t: 'Gritar: «¡Ya cállense los dos!»', o: 'Lucía y Mateo se quedan en silencio, pero molestos. La profesora Diana se acerca para ayudar a que todos se calmen.' },
+        { t: 'Buscar a la profesora Diana', o: 'La profesora Diana les da un minuto y entre todos revisan la carpeta compartida.' },
+        { t: 'Decir: «Paremos un momento. Busquemos la diapositiva juntos.»', o: 'Mateo respira y te muestra dónde guardó la última versión. La encuentran a tiempo.', extra: true }
+      ]
+    },
+    {
+      title: 'El empujón en la cancha',
+      scene: 'En el partido del recreo alguien te empuja y te caes. Te raspas la rodilla y escuchas risas.',
+      options: [
+        { t: 'Empujar de vuelta', o: 'El partido se para y la discusión crece. Un profesor tiene que intervenir.' },
+        { t: 'Salir de la cancha sin decir nada', o: 'Te alejas y te sientes mejor, aunque nadie sabe qué te pasó.' },
+        { t: 'Decir: «Me dolió. Necesito que tengamos más cuidado.»', o: 'Nico se acerca a ver tu rodilla y el compañero te pide perdón.', extra: true }
+      ]
+    }
+  ];
+  let pi = 0, timer = null, sec = 10, done = false;
+  const C = 2 * Math.PI * 52;
+  $('p-prog').style.strokeDasharray = C;
+
+  function showPausa() {
+    const p = PAUSAS[pi];
+    stopPause();
+    done = false; sec = 10;
+    $('p-count').textContent = 'Momento ' + (pi + 1) + ' de ' + PAUSAS.length;
+    $('p-title').textContent = p.title;
+    $('p-scene').textContent = p.scene;
+    $('p-nube').textContent = 'Antes de responder, hagamos una pausa de 10 segundos. Sigue el círculo con tu respiración.';
+    $('p-num').textContent = '10';
+    $('p-prog').style.strokeDashoffset = C;
+    $('p-ball').className = 'ball';
+    $('p-phase').textContent = 'Cuando quieras, empieza la pausa.';
+    $('p-start').disabled = false;
+    $('p-skip').hidden = false;
+    $('p-choices').hidden = true;
+    $('p-outcome').innerHTML = '';
+    $('p-next').hidden = true;
+  }
+
+  $('p-start').addEventListener('click', () => {
+    $('p-start').disabled = true;
+    sec = 10;
+    tick();
+    timer = setInterval(tick, 1000);
+  });
+  function tick() {
+    const ball = $('p-ball');
+    const elapsed = 10 - sec;
+    if (elapsed === 0) { ball.className = 'ball in'; $('p-phase').textContent = 'Toma aire despacio…'; }
+    if (elapsed === 4) { ball.className = 'ball out'; $('p-phase').textContent = 'Suéltalo muy despacio…'; }
+    $('p-num').textContent = sec;
+    $('p-prog').style.strokeDashoffset = C * (sec / 10);
+    if (sec === 0) {
+      stopPause();
+      done = true;
+      $('p-phase').textContent = 'Listo. Ahora piensa qué quieres hacer.';
+      $('p-nube').textContent = 'Hiciste la pausa. Mira: apareció una opción nueva.';
+      showOptions();
+      return;
+    }
+    sec--;
+  }
+  function stopPause() { if (timer) { clearInterval(timer); timer = null; } }
+
+  $('p-skip').addEventListener('click', () => {
+    stopPause();
+    $('p-phase').textContent = 'Está bien. Aquí están las opciones.';
+    showOptions();
+  });
+
+  function showOptions() {
+    const p = PAUSAS[pi];
+    $('p-skip').hidden = true;
+    $('p-start').disabled = true;
+    const box = $('p-options');
+    box.innerHTML = '';
+    p.options.filter((o) => !o.extra || done).forEach((o) => {
+      const b = el('button', { type: 'button', class: o.extra ? 'extra' : '' }, o.t);
+      if (o.extra) b.append(el('small', {}, '✨ Apareció gracias a la pausa'));
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+        $('p-outcome').innerHTML = '';
+        $('p-outcome').append(el('p', { class: 'outcome' }, o.o));
+        $('p-outcome').append(el('p', { class: 'help' }, 'Puedes tocar otra opción para ver qué pasaría.'));
+        $('p-next').hidden = false;
+      });
+      box.append(b);
+    });
+    if (!done) box.append(el('p', { class: 'help' }, 'Si haces la pausa completa, aparece una opción más.'));
+    $('p-choices').hidden = false;
+  }
+  $('p-next').addEventListener('click', () => { pi = (pi + 1) % PAUSAS.length; showPausa(); });
+
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  /* =========================================================
+     CARTAS DE ESTRATEGIA
+     Cada carta abre un camino distinto; ninguno es «malo»,
+     solo muestra qué pasa.
+     ========================================================= */
+  const CARDS = [
+    { id: 'pausa', ico: '⏸️', name: 'Pausa', tip: 'Respirar antes de actuar' },
+    { id: 'ayuda', ico: '🙋', name: 'Pedir ayuda', tip: 'Buscar a alguien de confianza' },
+    { id: 'nombrar', ico: '🏷️', name: 'Nombrar', tip: 'Decir lo que siento' },
+    { id: 'negociar', ico: '🤝', name: 'Negociar', tip: 'Buscar algo que sirva a los dos' },
+    { id: 'escuchar', ico: '👂', name: 'Escuchar', tip: 'Preguntar qué le pasa al otro' }
+  ];
+  const ESCENAS = [
+    {
+      title: 'Un solo balón', scene: 'En el recreo, Valeria y tú quieren usar el único balón al mismo tiempo. Ella ya lo tiene en las manos y empieza a alejarse.',
+      paths: {
+        pausa: 'Respiras antes de hablar. Te das cuenta de que no es tan grave y piensas mejor qué decir.',
+        ayuda: 'Le preguntas al profesor de turno. Él propone turnos de diez minutos para cada grupo.',
+        nombrar: 'Dices: «Me frustra porque llevo días esperando el balón». Valeria no sabía que era tan importante para ti.',
+        negociar: 'Propones: «Jugamos juntos, tu equipo contra el mío». Valeria lo piensa y acepta.',
+        escuchar: 'Le preguntas para qué lo necesita. Te cuenta que tiene un partido el sábado y quiere practicar. Te ofrece jugar de arquero.'
+      }
+    },
+    {
+      title: 'El trabajo en grupo', scene: 'Lucía no ha hecho su parte del trabajo y mañana hay que entregarlo. El grupo empieza a molestarse.',
+      paths: {
+        pausa: 'Haces una pausa antes de escribir en el chat del grupo. El mensaje que mandas es más tranquilo.',
+        ayuda: 'Le cuentan a la profesora Diana. Ella les da un día más si organizan bien las partes.',
+        nombrar: 'Le dices: «Me preocupa que no alcancemos a entregarlo». Lucía cuenta que estuvo enferma.',
+        negociar: 'Proponen que Lucía haga la parte más corta hoy y la presente mañana. Todos aportan algo.',
+        escuchar: 'Le preguntas qué pasó. Lucía dice que no entendió su parte y le daba pena preguntar.'
+      }
+    }
+  ];
+  let ci = 0, played = {};
+  function showCartas() {
+    const s = ESCENAS[ci];
+    played = {};
+    $('c-count').textContent = 'Escena ' + (ci + 1) + ' de ' + ESCENAS.length;
+    $('c-title').textContent = s.title;
+    $('c-scene').textContent = s.scene;
+    $('c-result').innerHTML = '';
+    $('c-result').append(el('p', { class: 'help' }, '¿Qué carta jugarías? Puedes probar varias para comparar los caminos.'));
+    const hand = $('c-hand');
+    hand.innerHTML = '';
+    CARDS.forEach((c) => {
+      const b = el('button', { class: 'scard', type: 'button', 'aria-pressed': 'false' }, el('span', { class: 'ico' }, c.ico), el('strong', {}, c.name), el('small', {}, c.tip));
+      b.addEventListener('click', () => {
+        hand.querySelectorAll('.scard').forEach((x) => x.setAttribute('aria-pressed', x === b));
+        played[c.id] = true;
+        b.classList.add('used');
+        const r = $('c-result');
+        r.innerHTML = '';
+        r.append(el('p', { class: 'outcome' }, el('strong', {}, c.ico + ' ' + c.name + ': '), s.paths[c.id]));
+        const n = Object.keys(played).length;
+        r.append(el('p', { class: 'help' }, n < CARDS.length ? 'Has probado ' + n + ' de ' + CARDS.length + ' cartas. ¿Qué camino te gustó más?' : 'Probaste todas las cartas. Varias estrategias pueden servir en la misma situación.'));
+        const row = el('div', { class: 'row', style: 'margin-top:10px' });
+        row.append(el('button', { class: 'primary', type: 'button', onclick: () => { ci = (ci + 1) % ESCENAS.length; showCartas(); } }, 'Otra escena'));
+        r.append(row);
+      });
+      hand.append(b);
+    });
+  }
+
+  /* =========================================================
+     PONTE EN SUS ZAPATOS
+     La misma escena vista por otros personajes.
+     ========================================================= */
+  const ZAPATOS = [
+    {
+      title: 'La lectura en voz alta', scene: 'Nico lee en voz alta, se traba y algunos compañeros se ríen. Cuando termina, se queda en silencio.',
+      views: [
+        { who: 'Nico', think: '«Otra vez me trabé. Ojalá nadie me vuelva a pedir que lea.»', feel: 'Vergüenza y tristeza.', need: 'Que no se rían y que alguien le diga que no pasa nada.' },
+        { who: 'Mateo (se rió)', think: '«Me reí sin pensar porque los demás se reían. Creo que Nico se sintió mal.»', feel: 'Incomodidad después de reírse.', need: 'Una forma de pedirle perdón a Nico.' },
+        { who: 'La profesora Diana', think: '«Nico se esforzó. Tengo que ayudar a que el grupo sea un lugar seguro para equivocarse.»', feel: 'Preocupación.', need: 'Hablar con el grupo sobre cómo apoyarse.' }
+      ]
+    },
+    {
+      title: 'La diapositiva perdida', scene: 'En plena presentación desaparece la parte del grupo. Lucía y Mateo empiezan a discutir.',
+      views: [
+        { who: 'Lucía', think: '«Yo la guardé bien. Siento que me están echando la culpa.»', feel: 'Enojo y nervios.', need: 'Que primero busquen qué pasó, sin culpar.' },
+        { who: 'Mateo', think: '«Me esforcé mucho en esa parte y ahora no está. Me da rabia.»', feel: 'Frustración.', need: 'Encontrar la diapositiva o una salida rápida.' },
+        { who: 'La profesora Diana', think: '«Están nerviosos. Si se calman un momento, pueden resolverlo.»', feel: 'Calma y atención.', need: 'Que el grupo haga una pausa y se escuche.' }
+      ]
+    }
+  ];
+  let zi = 0, zseen = {};
+  function showZapatos() {
+    const s = ZAPATOS[zi];
+    zseen = {};
+    $('z-count').textContent = 'Escena ' + (zi + 1) + ' de ' + ZAPATOS.length;
+    $('z-title').textContent = s.title;
+    $('z-scene').textContent = s.scene;
+    $('z-view').innerHTML = '';
+    $('z-view').append(el('p', { class: 'help', style: 'margin-top:0' }, 'Elige un personaje para ver qué pensaba, qué sentía y qué necesitaba.'));
+    $('z-end').innerHTML = '';
+    const views = $('z-views');
+    views.innerHTML = '';
+    s.views.forEach((v, k) => {
+      const b = el('button', { type: 'button', 'aria-pressed': 'false' }, '👟 ' + v.who);
+      b.addEventListener('click', () => {
+        views.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+        zseen[k] = true;
+        const box = $('z-view');
+        box.innerHTML = '';
+        box.append(el('p', { class: 'chapter' }, 'En los zapatos de ' + v.who));
+        box.append(el('dl', { class: 'think' },
+          el('dt', {}, 'Lo que pensaba'), el('dd', {}, v.think),
+          el('dt', {}, 'Lo que sentía'), el('dd', {}, v.feel),
+          el('dt', {}, 'Lo que necesitaba'), el('dd', {}, v.need)));
+        box.append(el('p', { class: 'seen' }, 'Miraste ' + Object.keys(zseen).length + ' de ' + s.views.length + ' miradas.'));
+        if (Object.keys(zseen).length === s.views.length) {
+          const end = $('z-end');
+          end.innerHTML = '';
+          end.append(el('div', { class: 'nube' }, el('img', { src: 'assets/entre-recreos/nube.webp', alt: '' }),
+            el('span', {}, 'Cada persona vivió la misma escena de forma distinta. ¿Qué harías diferente ahora que conoces lo que pensaban?')));
+          end.append(el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'primary', type: 'button', onclick: () => { zi = (zi + 1) % ZAPATOS.length; showZapatos(); } }, 'Otra escena')));
+        }
+      });
+      views.append(b);
+    });
+  }
+
+  /* =========================================================
+     ¿AYUDA O NO AYUDA?
+     Se clasifican pensamientos, nunca emociones. Si el estudiante
+     lo ve distinto, no hay error: se muestra otra forma de pensarlo.
+     ========================================================= */
+  const PENSAMIENTOS = [
+    { t: 'Nunca voy a aprender esto.', helps: false, alt: 'Todavía no lo sé, pero puedo practicar.' },
+    { t: 'Me falta una parte; puedo pedir ayuda.', helps: true },
+    { t: 'Todos se van a reír de mí.', helps: false, alt: 'Puede que alguien se ría, pero mis amigos me apoyan.' },
+    { t: 'Me equivoqué, y eso me enseña algo.', helps: true },
+    { t: 'Nadie en el salón lo hace tan mal como yo.', helps: false, alt: 'Hoy me costó; otros días me va mejor.' },
+    { t: 'Puedo intentarlo de otra forma.', helps: true },
+    { t: 'Es muy difícil, mejor ni lo intento.', helps: false, alt: 'Es difícil; puedo hacerlo por pasos pequeños.' },
+    { t: 'Siento nervios, y aun así puedo hacerlo.', helps: true }
+  ];
+  let ai = 0, order = [];
+  function showAyuda(restart) {
+    if (restart) { order = shuffle(PENSAMIENTOS.slice()); ai = 0; $('a-pile-yes').innerHTML = ''; $('a-pile-no').innerHTML = ''; }
+    const card = $('a-card');
+    card.className = 'thought';
+    $('a-reframe').innerHTML = '';
+    if (ai >= order.length) {
+      $('a-count').textContent = 'Terminaste';
+      card.textContent = '¡Listo! Clasificaste todos los pensamientos.';
+      $('a-no').disabled = $('a-yes').disabled = true;
+      $('a-reframe').append(el('p', { class: 'reframe' }, 'Los pensamientos se pueden cambiar. Cuando aparezca uno que no te ayuda, prueba a decirlo de otra forma.'),
+        el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'primary', type: 'button', onclick: () => showAyuda(true) }, 'Volver a jugar')));
+      return;
+    }
+    $('a-no').disabled = $('a-yes').disabled = false;
+    $('a-count').textContent = 'Pensamiento ' + (ai + 1) + ' de ' + order.length;
+    card.textContent = '«' + order[ai].t + '»';
+  }
+  function sortThought(saysHelps) {
+    const p = order[ai];
+    if (!p) return;
+    $('a-card').classList.add(saysHelps ? 'right' : 'left');
+    $('a-no').disabled = $('a-yes').disabled = true;
+    const box = $('a-reframe');
+    box.innerHTML = '';
+    let msg;
+    if (p.helps && saysHelps) msg = 'Sí: este pensamiento te deja seguir intentando.';
+    else if (!p.helps && !saysHelps) msg = 'Este pensamiento puede frenarte. Otra forma de decirlo: «' + p.alt + '»';
+    else if (p.helps) msg = 'Míralo otra vez: este pensamiento reconoce lo que pasa y deja una puerta abierta para seguir. Muchas personas lo sienten como una ayuda.';
+    else msg = 'Puede que a veces te parezca útil. Muchas personas sienten que las frena. Otra forma de decirlo: «' + p.alt + '»';
+    box.append(el('p', { class: 'reframe' }, msg));
+    $(p.helps ? 'a-pile-yes' : 'a-pile-no').append(el('li', {}, p.t + (p.helps ? '' : ' → ' + p.alt)));
+    box.append(el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'primary', type: 'button', onclick: () => { ai++; showAyuda(false); } }, 'Siguiente pensamiento')));
+  }
+  $('a-no').addEventListener('click', () => sortThought(false));
+  $('a-yes').addEventListener('click', () => sortThought(true));
+  (function swipe() {
+    const card = $('a-card');
+    let x0 = null;
+    card.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    card.addEventListener('pointermove', (e) => { if (x0 !== null && !$('a-yes').disabled) card.style.transform = 'translateX(' + (e.clientX - x0) + 'px) rotate(' + ((e.clientX - x0) / 12) + 'deg)'; });
+    const end = (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null; card.style.transform = '';
+      if (Math.abs(dx) > 70 && !$('a-yes').disabled) sortThought(dx > 0);
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+  })();
+
+  /* =========================================================
+     CLIMA DEL AULA
+     Un medidor del ambiente del grupo (de tormenta a soleado) que
+     cambia con las decisiones. No hay puntaje y nunca se reinicia:
+     si el clima baja a lluvia o tormenta, aparece un momento para reparar.
+     ========================================================= */
+  const CLIMA = [
+    { wx: '⛈️', name: 'Tormenta', desc: 'El grupo está tenso y varias personas se sienten mal.' },
+    { wx: '🌧️', name: 'Lluvia', desc: 'Hay molestia en el salón. Cuesta trabajar juntos.' },
+    { wx: '☁️', name: 'Nublado', desc: 'Nadie está muy cómodo, pero se puede seguir.' },
+    { wx: '⛅', name: 'Algo de sol', desc: 'El grupo está tranquilo.' },
+    { wx: '☀️', name: 'Soleado', desc: 'El grupo se siente en confianza y con ganas de trabajar.' }
+  ];
+  const DIA = [
+    {
+      title: 'Llegada al salón', scene: 'Nico llega tarde y, sin darse cuenta, se sienta en tu puesto. Tus cosas quedaron en el piso.',
+      options: [
+        { text: '«¡Quítate de ahí, ese es mi puesto!»', d: -1, out: 'Nico se levanta rápido y se pone rojo. Varios se ríen de él. El salón se pone tenso.' },
+        { text: '«Nico, ese es mi puesto. ¿Te ayudo a buscar uno libre?»', d: 1, out: 'Nico se disculpa y te ayuda a recoger tus cosas. Se sientan cerca y empiezan la clase tranquilos.' },
+        { text: 'No dices nada y te sientas en otro lado.', d: 0, out: 'El clima no cambia, pero tú te quedas con la molestia. Puedes contarla después, cuando estés más tranquilo o tranquila.' }
+      ]
+    },
+    {
+      title: 'Trabajo en grupo', scene: 'Lucía muestra el dibujo para la cartelera del grupo. Mateo dice en voz alta: «Eso parece hecho por un niño de kínder».',
+      options: [
+        { text: 'Te ríes con Mateo.', d: -1, out: 'Lucía guarda el dibujo y no quiere seguir trabajando. El grupo se queda callado.' },
+        { text: '«A mí me gustan los colores, Lucía. ¿Lo terminamos juntos?»', d: 1, out: 'Lucía vuelve a sacar el dibujo. Mateo se queda pensando y después propone un título.' },
+        { text: 'Le dices a Mateo en voz baja: «Eso le dolió».', d: 1, out: 'Mateo no se había dado cuenta. Le dice a Lucía que no lo dijo en serio.' }
+      ]
+    },
+    {
+      title: 'Educación física', scene: 'Tu equipo pierde el partido en el último minuto. Valeria era la arquera.',
+      options: [
+        { text: '«¡Perdimos por culpa de Valeria!»', d: -1, out: 'Valeria se va sola a una esquina de la cancha. Otros del equipo también empiezan a echarse la culpa.' },
+        { text: 'Pateas el balón lejos y te vas.', d: -1, out: 'El profesor tiene que detener la clase. Tu equipo se queda sin saber qué hacer.' },
+        { text: '«Jugamos bien. La próxima practicamos los penaltis.»', d: 1, out: 'Valeria sonríe un poco. El equipo se queda conversando sobre la revancha.' }
+      ]
+    },
+    {
+      title: 'Antes de salir', scene: 'La profesora Diana pide que alguien ayude a ordenar el salón antes del timbre. Todos quieren irse ya.',
+      options: [
+        { text: 'Te ofreces y le pides a dos compañeros que te ayuden.', d: 1, out: 'Ordenan en dos minutos. La profesora les da las gracias delante de todo el grupo.' },
+        { text: 'Sales corriendo antes de que te pidan algo.', d: -1, out: 'La profesora se queda ordenando con muy pocas personas y el timbre los alcanza.' },
+        { text: 'Recoges lo de tu puesto y te vas.', d: 0, out: 'Tu parte quedó lista. El resto del salón sigue igual.' }
+      ]
+    }
+  ];
+  const REPARAR = [
+    {
+      title: 'Un momento para reparar', scene: 'El salón está pesado. Nadie quiere hablar con nadie. ¿Qué podría ayudar a que el clima mejore?',
+      options: [
+        { text: 'Pedir disculpas a la persona que se sintió mal.', d: 2, out: 'Le dices: «Perdón por lo de hace un rato». La persona se sorprende y te dice que gracias. El ambiente se afloja.' },
+        { text: 'Pedirle a la profesora un círculo de palabra.', d: 1, out: 'Se sientan en círculo y cada quien dice cómo se siente. Algunos se dan cuenta de que estaban molestos por lo mismo.' },
+        { text: 'Proponer un juego corto para todo el grupo.', d: 1, out: 'Juegan «el teléfono roto» cinco minutos. Al final varios se están riendo juntos.' }
+      ]
+    },
+    {
+      title: 'Otra forma de reparar', scene: 'Todavía hay nubes en el salón. Alguien quedó triste y nadie le ha preguntado nada.',
+      options: [
+        { text: 'Acercarte y preguntarle: «¿Estás bien?».', d: 2, out: 'Te cuenta lo que pasó. Hablar le ayuda, y a ti también.' },
+        { text: 'Escribirle una nota amable.', d: 1, out: 'Lee la nota y la guarda en su cuaderno. Más tarde te saluda con una sonrisa.' },
+        { text: 'Contarle a un adulto de confianza.', d: 1, out: 'La profesora habla con el grupo y propone acuerdos para el resto de la semana.' }
+      ]
+    }
+  ];
+  let clima, ki, repairs, trail;
+  function paintClima(bump) {
+    const c = CLIMA[clima];
+    const sky = $('k-sky');
+    sky.dataset.c = clima;
+    $('k-wx').textContent = c.wx;
+    $('k-name').textContent = c.name;
+    $('k-desc').textContent = c.desc;
+    $('k-meter').innerHTML = '';
+    CLIMA.forEach((x, i) => $('k-meter').append(el('span', { class: i === clima ? 'on' : '' }, x.wx)));
+    $('k-trail').innerHTML = '';
+    trail.forEach((i) => $('k-trail').append(el('span', { title: CLIMA[i].name }, CLIMA[i].wx)));
+    if (bump) { sky.classList.remove('bump'); void sky.offsetWidth; sky.classList.add('bump'); setTimeout(() => sky.classList.remove('bump'), 500); }
+  }
+  function startDia() { clima = 3; ki = 0; repairs = 0; trail = [3]; paintClima(); showMomento(DIA[0], false); }
+  function showMomento(m, isRepair) {
+    $('k-card').classList.toggle('repair', isRepair);
+    $('k-count').textContent = isRepair ? '🛠️ Reparar' : 'Un día en el salón · Momento ' + (ki + 1) + ' de ' + DIA.length;
+    $('k-title').textContent = m.title;
+    $('k-scene').textContent = m.scene;
+    $('k-result').innerHTML = '';
+    const box = $('k-options');
+    box.innerHTML = '';
+    m.options.forEach((o) => box.append(el('button', { type: 'button', onclick: () => chooseClima(o, isRepair) }, o.text)));
+  }
+  function chooseClima(o, isRepair) {
+    $('k-options').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    const before = clima;
+    clima = Math.max(0, Math.min(4, clima + o.d));
+    trail.push(clima);
+    paintClima(clima !== before);
+    const r = $('k-result');
+    r.innerHTML = '';
+    const change = clima > before ? 'El clima mejora: ' : clima < before ? 'El clima baja: ' : 'El clima se queda igual: ';
+    r.append(el('p', { class: 'outcome' }, el('strong', {}, change + CLIMA[clima].wx + ' ' + CLIMA[clima].name + '. '), o.out));
+    if (!isRepair) ki++;
+    const needRepair = clima <= 1 && repairs < REPARAR.length;
+    let label, next;
+    if (needRepair) {
+      label = '🛠️ Buscar cómo reparar';
+      next = () => { showMomento(REPARAR[repairs], true); repairs++; };
+    } else if (ki < DIA.length) {
+      label = 'Seguir con el día';
+      next = () => showMomento(DIA[ki], false);
+    } else {
+      label = 'Terminar el día';
+      next = endDia;
+    }
+    r.append(el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'primary', type: 'button', onclick: next }, label)));
+  }
+  function endDia() {
+    $('k-card').classList.remove('repair');
+    $('k-count').textContent = 'Fin del día';
+    $('k-title').textContent = 'Así terminó el clima: ' + CLIMA[clima].wx + ' ' + CLIMA[clima].name;
+    $('k-scene').textContent = repairs
+      ? 'Hubo momentos difíciles, y también momentos para reparar. Reparar después de un error es una habilidad que se aprende.'
+      : 'Cada decisión cambió un poco cómo se sintió el grupo. Las acciones de una persona llegan a los demás.';
+    $('k-options').innerHTML = '';
+    const r = $('k-result');
+    r.innerHTML = '';
+    r.append(el('div', { class: 'nube' }, el('span', { style: 'font-size:2rem' }, '💬'), el('span', {}, '¿Qué momento del día cambió más el clima? ¿Te ha pasado algo parecido en tu salón?')));
+    r.append(el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'primary', type: 'button', onclick: startDia }, 'Vivir otro día')));
+  }
+
+  /* =========================================================
+     REBOBINAR: «¿Y SI…?»
+     Después de decidir se puede volver atrás y probar otra opción.
+     Los finales descubiertos se anotan en una bitácora (solo en memoria).
+     ========================================================= */
+  const HISTORIAS = [
+    {
+      title: 'La foto en el chat', scene: 'Alguien sube al chat del curso una foto de Mateo dormido en clase, con la boca abierta. Ya tiene muchas reacciones de risa.',
+      options: [
+        { text: 'La reenvías a otro grupo.', ico: '📤', end: 'La foto se riega', out: 'Al día siguiente la foto está en tres grupos más. Mateo no quiere venir al colegio y su familia habla con la profesora.' },
+        { text: 'Le pones una reacción de risa.', ico: '😂', end: 'Una risa más', out: 'Parece poco, pero Mateo ve tu nombre entre los que se rieron. En el recreo no te habla.' },
+        { text: 'Escribes en el chat: «Bórrenla, a nadie le gustaría eso».', ico: '🛑', end: 'Alguien dice «basta»', out: 'Hay un silencio en el chat. Después, quien la subió la borra. Otra persona escribe: «Tienes razón».' },
+        { text: 'Le escribes a Mateo en privado: «¿Estás bien?».', ico: '💬', end: 'Mateo no está solo', out: 'Mateo te responde que le dio mucha vergüenza. Le propones contarle juntos a la profesora Diana.' }
+      ]
+    },
+    {
+      title: 'La nota baja', scene: 'Sacaste una nota baja en matemáticas. En la casa te preguntan cómo te fue en la evaluación.',
+      options: [
+        { text: 'Escondes la evaluación en la maleta.', ico: '🎒', end: 'El secreto pesa', out: 'Durante la semana piensas en eso todo el tiempo. Cuando la encuentran, la conversación es más difícil.' },
+        { text: '«La profesora calificó mal.»', ico: '🙅', end: 'La excusa', out: 'Tu familia va a preguntar al colegio. Al final se sabe lo que pasó y te sientes peor que antes.' },
+        { text: 'Cuentas la verdad y cómo te sientes.', ico: '🗣️', end: 'Decir la verdad', out: 'Se nota que se preocupan, pero te agradecen que lo contaste. Se sienten a revisar qué temas no entendiste.' },
+        { text: 'Cuentas la verdad y pides ayuda para la próxima.', ico: '🙋', end: 'Un plan para mejorar', out: 'Un primo que sabe de matemáticas se ofrece a explicarte los sábados. La próxima evaluación llegas con más calma.' }
+      ]
+    }
+  ];
+  let hi = 0;
+  const found = HISTORIAS.map(() => ({}));
+  function showHistoria() {
+    const h = HISTORIAS[hi];
+    $('r-count').textContent = 'Historia ' + (hi + 1) + ' de ' + HISTORIAS.length;
+    $('r-title').textContent = h.title;
+    $('r-scene').textContent = h.scene;
+    $('r-result').innerHTML = '';
+    const box = $('r-options');
+    box.innerHTML = '';
+    h.options.forEach((o, i) => box.append(el('button', { type: 'button', class: found[hi][i] ? 'seen-opt' : '', onclick: () => chooseFinal(i) }, o.text)));
+    paintLog();
+  }
+  function chooseFinal(i) {
+    const h = HISTORIAS[hi], o = h.options[i];
+    found[hi][i] = true;
+    $('r-options').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    const r = $('r-result');
+    r.innerHTML = '';
+    r.append(el('div', { class: 'ending' }, el('h3', {}, o.ico + ' Final: ' + o.end), el('p', {}, o.out)));
+    const n = Object.keys(found[hi]).length;
+    const row = el('div', { class: 'row', style: 'margin-top:10px' });
+    if (n < h.options.length) {
+      row.append(el('button', { class: 'primary', type: 'button', onclick: rewind }, el('span', { class: 'rewind', 'aria-hidden': 'true' }, '⏪'), ' Rebobinar: ¿y si…?'));
+    } else {
+      r.append(el('p', { class: 'help' }, 'Descubriste los ' + n + ' finales. ¿Cuál se parece más a lo que harías tú? ¿Cuál te gustaría que pasara en tu curso?'));
+    }
+    row.append(el('button', { type: 'button', onclick: () => { hi = (hi + 1) % HISTORIAS.length; showHistoria(); } }, 'Otra historia'));
+    r.append(row);
+    paintLog();
+  }
+  function rewind() {
+    const play = $('r-play');
+    play.classList.add('rewinding');
+    setTimeout(() => { play.classList.remove('rewinding'); showHistoria(); $('r-options').querySelector('button:not(.seen-opt)')?.focus(); }, 500);
+  }
+  function paintLog() {
+    const h = HISTORIAS[hi];
+    const n = Object.keys(found[hi]).length;
+    $('r-found').textContent = h.title + ': ' + n + ' de ' + h.options.length + ' finales descubiertos.';
+    const log = $('r-log');
+    log.innerHTML = '';
+    h.options.forEach((o, i) => log.append(found[hi][i]
+      ? el('li', { class: 'found' }, el('strong', {}, o.ico + ' ' + o.end), el('small', {}, o.text))
+      : el('li', {}, '🔒 Final por descubrir')));
+  }
+
+  /* =========================================================
+     ANTES DE RESPONDER: ¿QUÉ SIENTO?
+     Antes de las opciones, el estudiante nota una señal del cuerpo y
+     le pone nombre. Cualquier combinación vale (no es un diagnóstico).
+     Nombrar desbloquea una opción extra que usa sus propias palabras.
+     Se puede saltar: solo no aparece la opción extra.
+     ========================================================= */
+  const SENALES = ['💓 El corazón va rápido', '🔥 Calor en la cara', '😶 Nudo en la garganta', '✊ Puños apretados', '🌀 Estómago revuelto', '💧 Ganas de llorar', '🧊 El cuerpo se congela'];
+  const NOMBRES = ['enojo', 'vergüenza', 'frustración', 'miedo', 'nervios', 'tristeza', 'no sé bien'];
+  const TENSIONES = [
+    {
+      title: 'El apodo', scene: 'En el recreo, Nico te llama por un apodo que no te gusta, delante de todo el curso. Varios se ríen.',
+      options: [
+        { text: 'Le respondes con un apodo peor.', out: 'Se ríen todavía más y Nico se enoja. El recreo termina en una discusión.' },
+        { text: 'Lo empujas.', out: 'La profesora de turno los separa y los dos terminan hablando en coordinación.' },
+        { text: 'Te vas sin decir nada.', out: 'Sales del momento. La molestia se queda contigo; puedes contársela después a alguien de confianza.' }
+      ],
+      extra: (s) => '«Siento ' + s + ' cuando me dices así. Llámame por mi nombre.»',
+      extraOut: 'Nico se queda callado un momento. «Está bien, no sabía que te molestaba tanto.» Los que se reían dejan de hacerlo.'
+    },
+    {
+      title: 'Al tablero', scene: 'La profesora te pide pasar al tablero sin avisar. El ejercicio no te sale y alguien se ríe desde atrás.',
+      options: [
+        { text: 'Borras todo y dices: «No sé hacer esto».', out: 'Vuelves a tu puesto con la cara caliente. La profesora dice que lo intentarán juntos después.' },
+        { text: 'Le dices al que se rió: «¿Y tú de qué te ríes?».', out: 'La clase se distrae y la profesora tiene que pedir silencio. El ejercicio queda sin terminar.' },
+        { text: 'Te quedas sin moverte, mirando el tablero.', out: 'El silencio se hace largo. La profesora se acerca y te pregunta si quieres una pista.' }
+      ],
+      extra: (s) => '«Profe, siento ' + s + '. ¿Me puede dar una pista?»',
+      extraOut: 'La profesora te da una pista y lo resuelves paso a paso. Al volver al puesto, alguien te dice en voz baja: «Yo tampoco lo sabía».'
+    }
+  ];
+  let qi = 0, qBody = [];
+  function qSteps(n) { ['q-s1', 'q-s2', 'q-s3'].forEach((id, i) => { $(id).className = i + 1 < n ? 'ok' : i + 1 === n ? 'on' : ''; }); }
+  function showTension() {
+    const t = TENSIONES[qi];
+    qBody = [];
+    $('q-count').textContent = 'Momento ' + (qi + 1) + ' de ' + TENSIONES.length;
+    $('q-title').textContent = t.title;
+    $('q-scene').textContent = t.scene;
+    $('q-result').innerHTML = '';
+    $('q-result').append(el('p', { class: 'help' }, 'Antes de ver las opciones, mira qué pasa en tu cuerpo.'));
+    qSteps(1);
+    const w = $('q-work');
+    w.innerHTML = '';
+    w.append(el('h3', {}, '¿Qué notas en tu cuerpo?'), el('p', { class: 'help', style: 'margin-top:4px' }, 'Puedes elegir más de una.'));
+    const chips = el('div', { class: 'chips' });
+    const go = el('button', { class: 'primary', type: 'button', disabled: '', onclick: askName }, 'Ya lo noté');
+    SENALES.forEach((s) => {
+      const b = el('button', { type: 'button', 'aria-pressed': 'false' }, s);
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', on);
+        qBody = on ? qBody.concat(s) : qBody.filter((x) => x !== s);
+        go.disabled = !qBody.length;
+      });
+      chips.append(b);
+    });
+    w.append(chips, el('div', { class: 'row', style: 'margin-top:12px' }, go, el('button', { type: 'button', onclick: () => showTensionOptions(null) }, 'Ir directo a las opciones')));
+  }
+  function askName() {
+    qSteps(2);
+    const w = $('q-work');
+    w.innerHTML = '';
+    w.append(el('p', { class: 'named' }, 'Notaste: ' + qBody.map((s) => s.replace(/^\S+\s/, '').toLowerCase()).join(', ') + '.'));
+    w.append(el('h3', { style: 'margin-top:12px' }, '¿Qué nombre le pondrías?'), el('p', { class: 'help', style: 'margin-top:4px' }, 'Una misma señal puede venir de emociones distintas. No hay respuesta correcta.'));
+    const chips = el('div', { class: 'chips' });
+    NOMBRES.forEach((n) => chips.append(el('button', { type: 'button', onclick: () => showTensionOptions(n) }, n.charAt(0).toUpperCase() + n.slice(1))));
+    w.append(chips, el('div', { class: 'row', style: 'margin-top:12px' }, el('button', { type: 'button', onclick: () => showTensionOptions(null) }, 'Ir directo a las opciones')));
+  }
+  function showTensionOptions(name) {
+    const t = TENSIONES[qi];
+    qSteps(3);
+    const w = $('q-work');
+    w.innerHTML = '';
+    if (name) {
+      w.append(el('div', { class: 'nube' }, el('span', { style: 'font-size:2rem' }, '☁️'), el('span', {}, name === 'no sé bien'
+        ? 'Está bien no saberlo. Darte cuenta de que sientes algo fuerte ya es una pausa.'
+        : 'Sientes ' + name + '. Ponerle nombre ayuda a que baje un poco y a pensar antes de responder.')));
+    } else {
+      w.append(el('p', { class: 'help', style: 'margin-top:0' }, 'Saltaste la pausa. Está bien: siempre puedes volver a intentarlo en el próximo momento.'));
+    }
+    const r = $('q-result');
+    r.innerHTML = '';
+    r.append(el('h3', {}, '¿Qué haces?'));
+    const box = el('div', { class: 'options' });
+    const opts = t.options.map((o) => ({ text: o.text, out: o.out }));
+    if (name) {
+      const s = name === 'no sé bien' ? 'algo fuerte' : name;
+      opts.push({ text: t.extra(s), out: t.extraOut, extra: true });
+    }
+    shuffle(opts).forEach((o) => {
+      const b = el('button', { type: 'button', class: o.extra ? 'extra' : '' }, o.text);
+      if (o.extra) b.append(el('small', {}, '✨ Apareció porque le pusiste nombre a lo que sientes'));
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach((x) => { x.disabled = x !== b; });
+        r.querySelector('.outcome')?.remove();
+        r.querySelector('.row')?.remove();
+        r.append(el('p', { class: 'outcome' }, o.out));
+        const row = el('div', { class: 'row', style: 'margin-top:10px' });
+        row.append(el('button', { type: 'button', onclick: () => { box.querySelectorAll('button').forEach((x) => { x.disabled = false; }); r.querySelector('.outcome')?.remove(); row.remove(); } }, 'Probar otra opción'));
+        row.append(el('button', { class: 'primary', type: 'button', onclick: () => { qi = (qi + 1) % TENSIONES.length; showTension(); } }, 'Otro momento'));
+        r.append(row);
+      });
+      box.append(b);
+    });
+    r.append(box);
+  }
+
+  showFrase();
+  showCartas();
+  showZapatos();
+  showAyuda(true);
+  showPausa();
+  startDia();
+  showTension();
+  showHistoria();
+  startDia();
+  showHistoria();
+})();
+</script>
+</body>
+</html>

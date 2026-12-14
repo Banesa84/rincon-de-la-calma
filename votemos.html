@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votemos · Modo proyector · Emociones en el aula</title>
+<meta name="theme-color" content="#1b2650">
+<link rel="icon" href="assets/icons/app-64.png" type="image/png">
+<!--
+  Modo proyector: el docente proyecta una situación, los grupos votan con
+  tarjetas de colores (A azul, B amarilla, C verde), cada grupo defiende su
+  opción y luego se ve qué pasaría con cada una.
+  - Solo cuenta votos en pantalla; no se guarda nada.
+  - No hay opción «correcta»: se conversa sobre las consecuencias.
+-->
+<style>
+:root{--ink:#1f2340;--paper:#fffdf8;--a:#4f9ccc;--a-soft:#e4f3fc;--b:#e3b43c;--b-soft:#fff6d6;--c:#4fa06d;--c-soft:#e4f6ea;--azul:#2f6fb3;--rojo:#b3303c}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#1b2650,#3b2350);font-size:clamp(16px,1.6vw,22px)}
+main{max-width:1400px;margin:auto;padding:clamp(12px,2vw,28px)}
+h1,h2,h3,p{margin:0}
+button{font:inherit;font-weight:800;border-radius:14px;border:2px solid #0002;background:#fff;color:var(--ink);padding:.55em 1em;min-height:48px;cursor:pointer}
+button:hover{filter:brightness(.97)}
+button.primary{background:#ffd45c;border-color:#e3b43c}
+:focus-visible{outline:4px solid #ffd45c;outline-offset:3px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#fff;margin-bottom:16px}
+.top h1{font-size:clamp(1.4rem,3vw,2.2rem)}
+.top .sp{flex:1}
+.back{color:#fff;text-decoration:none;font-weight:800;border:2px solid #ffffff66;border-radius:99px;padding:.45em 1em}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button[aria-pressed=true]{background:#ffd45c}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pick{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;border:0;border-radius:20px}
+.pick .art{height:150px;background:#ccd center/cover}
+.pick .txt{padding:12px 14px}
+.pick small{display:inline-block;font-weight:800;color:#fff;border-radius:99px;padding:2px 10px;margin-bottom:6px}
+.s1{background:var(--azul)}.s2{background:var(--rojo)}
+.scene{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--paper);border-radius:24px;padding:clamp(14px,2vw,26px)}
+.photo{width:100%;aspect-ratio:16/10;border-radius:18px;background:#ccd center/cover;display:grid;place-items:center;font-size:4em}
+.story{font-size:1.35em;line-height:1.4;font-weight:700;margin-top:14px}
+.step{display:inline-block;font-weight:900;color:#fff;background:#3b2350;border-radius:99px;padding:.2em .9em;margin-bottom:10px}
+.ask{font-size:1.15em;font-weight:800;margin:8px 0 14px}
+.opts{display:grid;gap:12px}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border-radius:18px;padding:12px;border:4px solid}
+.opt .l{width:2.2em;height:2.2em;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1.3em;font-weight:900}
+.opt .t{font-size:1.15em;font-weight:700;line-height:1.35}
+.opt .votes{display:flex;align-items:center;gap:6px}
+.opt .votes b{min-width:2ch;text-align:center;font-size:1.5em}
+.opt .votes button{min-height:40px;width:44px;padding:0}
+.opt .bar{grid-column:1/-1;height:10px;border-radius:99px;background:#0001;overflow:hidden}
+.opt .bar i{display:block;height:100%;width:0;transition:width .4s}
+.opt .out{grid-column:1/-1;font-size:1.05em;line-height:1.45;padding:10px 12px;border-radius:12px;background:#fff}
+.A{border-color:var(--a);background:var(--a-soft)}.A .l,.A .bar i{background:var(--a)}
+.B{border-color:var(--b);background:var(--b-soft)}.B .l,.B .bar i{background:var(--b)}
+.C{border-color:var(--c);background:var(--c-soft)}.C .l,.C .bar i{background:var(--c)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.talk{margin-top:14px;padding:12px 14px;border-radius:14px;background:#f3eefd;line-height:1.5}
+.talk li{margin:.2em 0}
+.timer{font-variant-numeric:tabular-nums}
+@media(max-width:860px){.scene{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>🗳️ Votemos en el aula</h1>
+    <span class="sp"></span>
+    <a class="back" href="index.html">← Menú del OVA</a>
+  </div>
+  <div id="app"></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const SCENES = [
+    {
+      sec: 1, title: 'El turno en la golosa', img: 'assets/escenas/golosa.jpg',
+      text: 'Jugando golosa en el recreo, alguien se salta el turno de Nubi.',
+      feel: '¿Qué puede sentir Nubi? ¿Cómo se le nota en la cara y en el cuerpo?',
+      opts: [
+        ['Nubi grita y empuja al compañero.', 'El juego se detiene y nadie se siente bien. El enojo de Nubi sigue grande.'],
+        ['Nubi respira y dice: «Era mi turno».', 'El compañero se da cuenta y le devuelve el turno. Siguen jugando.'],
+        ['Nubi se va sin decir nada.', 'Nubi se aleja del enojo, pero se queda sin jugar y nadie sabe qué le pasó.']
+      ]
+    },
+    {
+      sec: 1, title: 'El dibujo roto', img: 'assets/escenas/dibujo.jpg',
+      text: 'Un compañero rompió el dibujo de Nubi sin pedir permiso.',
+      feel: '¿Qué puede sentir Nubi? ¿Puede sentir más de una emoción a la vez?',
+      opts: [
+        ['Nubi rompe el dibujo del compañero.', 'Ahora hay dos dibujos rotos y dos niños tristes.'],
+        ['Nubi dice: «Me pone triste que rompieras mi dibujo».', 'El compañero pide perdón y le ayuda a pegarlo con cinta.'],
+        ['Nubi le cuenta a la profesora.', 'La profesora ayuda a que los dos hablen y busquen una solución.']
+      ]
+    },
+    {
+      sec: 1, title: 'Día de lluvia', img: 'assets/escenas/lluvia.jpg',
+      text: 'Llueve mucho y hoy no se puede salir al recreo.',
+      feel: '¿Qué pueden sentir los niños del salón? ¿Todos sienten lo mismo?',
+      opts: [
+        ['Quejarse todo el recreo.', 'El rato pasa lento y el salón se pone ruidoso.'],
+        ['Inventar un juego dentro del salón.', 'Descubren un juego nuevo y se ríen juntos.'],
+        ['Dibujar la lluvia desde la ventana.', 'Algunos se tranquilizan mirando las gotas y hacen dibujos muy bonitos.']
+      ]
+    },
+    {
+      sec: 2, title: 'La presentación cambiada', emoji: '🖥️',
+      text: 'Mateo cambió tu parte de la presentación del grupo sin avisarte. Mañana la tienen que presentar.',
+      feel: '¿Qué sientes? ¿Qué señales te da el cuerpo antes de responder?',
+      opts: [
+        ['Decirle frente a todos que lo arruinó.', 'Mateo se pone a la defensiva y el grupo discute. La presentación queda sin terminar.'],
+        ['Decirle: «Me molesta que cambiaran mi parte sin avisarme. ¿La revisamos juntos?»', 'Mateo explica por qué la cambió y deciden una versión entre los dos.'],
+        ['No decir nada y rehacerla en la noche.', 'La presentación queda lista, pero sigues con rabia y Mateo no sabe que te molestó.']
+      ]
+    },
+    {
+      sec: 2, title: 'La foto en el chat', emoji: '📱',
+      text: 'Alguien comparte en el grupo del salón una foto tuya para burlarse. Varios ponen emojis de risa.',
+      feel: '¿Qué puede sentir quien sale en la foto? ¿Y quienes la ven?',
+      opts: [
+        ['Responder con otra foto para burlarse.', 'El chat se llena de burlas y el problema crece para todos.'],
+        ['Escribir: «No me gusta. Por favor, bórrenla».', 'Algunos piden perdón. Quien la subió la borra.'],
+        ['Contarle a un adulto de confianza.', 'El adulto ayuda a que la foto se borre y a hablar del tema en el salón.']
+      ]
+    },
+    {
+      sec: 2, title: 'El estudiante nuevo', emoji: '🎒',
+      text: 'Llega un estudiante nuevo al salón y en el descanso se sienta solo.',
+      feel: '¿Qué puede estar sintiendo? ¿Cómo te sentiste tú en un lugar nuevo?',
+      opts: [
+        ['Seguir con mi grupo como siempre.', 'El estudiante nuevo pasa otro descanso solo.'],
+        ['Invitarlo a jugar con nosotros.', 'Se une al juego y cuenta que en su otra escuela jugaba de arquero.'],
+        ['Acercarme y preguntarle si quiere compañía.', 'Él dice que hoy prefiere estar tranquilo, pero mañana se sienta contigo.']
+      ]
+    }
+  ];
+  const L = ['A', 'B', 'C'];
+  const app = document.getElementById('app');
+  let filter = 0;
+
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    Object.entries(props || {}).forEach(([k, v]) => {
+      if (k === 'class') n.className = v; else if (k === 'style') n.style.cssText = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    });
+    kids.forEach((c) => c != null && n.append(c));
+    return n;
+  }
+
+  function list() {
+    app.innerHTML = '';
+    const intro = el('div', { class: 'panel', style: 'margin-bottom:16px' },
+      el('h2', {}, 'Cómo se juega'),
+      el('ol', { style: 'line-height:1.6;margin:.5em 0 0' },
+        el('li', {}, 'Formen grupos. Cada grupo tiene tres tarjetas: A azul, B amarilla y C verde.'),
+        el('li', {}, 'Lean la situación y conversen qué siente el personaje.'),
+        el('li', {}, 'Cada grupo levanta la tarjeta de lo que haría. El docente cuenta los votos.'),
+        el('li', {}, 'Cada grupo explica por qué. Después miren qué pasaría con cada opción.')
+      ),
+      el('p', { style: 'margin-top:.6em;font-weight:700' }, 'No hay una opción correcta: lo importante es pensar en las consecuencias y escuchar a los demás.')
+    );
+    const filters = el('div', { class: 'filters', style: 'margin-bottom:14px' });
+    [['Todas', 0], ['5 a 9 años', 1], ['10 a 13 años', 2]].forEach(([t, v]) => {
+      filters.append(el('button', { 'aria-pressed': String(filter === v), onclick: () => { filter = v; list(); } }, t));
+    });
+    const grid = el('div', { class: 'list' });
+    SCENES.forEach((s, i) => {
+      if (filter && s.sec !== filter) return;
+      grid.append(el('button', { class: 'pick', onclick: () => scene(i) },
+        el('div', { class: 'art', style: s.img ? 'background-image:url(' + s.img + ')' : 'display:grid;place-items:center;font-size:4em;background:' + (s.sec === 1 ? '#cfe6f6' : '#f6d6d2') }, s.img ? null : s.emoji),
+        el('div', { class: 'txt' }, el('small', { class: s.sec === 1 ? 's1' : 's2' }, s.sec === 1 ? '5 a 9 años' : '10 a 13 años'), el('h3', {}, s.title))
+      ));
+    });
+    app.append(intro, filters, grid);
+  }
+
+  function scene(i) {
+    const s = SCENES[i];
+    const votes = [0, 0, 0];
+    let revealed = false;
+    app.innerHTML = '';
+    const left = el('div', { class: 'panel' },
+      el('span', { class: 'step' }, s.sec === 1 ? 'Sección 1 · 5 a 9 años' : 'Sección 2 · 10 a 13 años'),
+      el('div', { class: 'photo', style: s.img ? 'background-image:url(' + s.img + ')' : 'background:' + (s.sec === 1 ? '#cfe6f6' : '#f6d6d2') }, s.img ? null : s.emoji),
+      el('p', { class: 'story' }, s.text),
+      el('div', { class: 'talk' }, el('b', {}, 'Antes de votar: '), s.feel)
+    );
+    const opts = el('div', { class: 'opts' });
+    const rows = s.opts.map((o, k) => {
+      const n = el('b', {}, '0');
+      const bar = el('i');
+      const out = el('p', { class: 'out', hidden: '' }, '→ ' + o[1]);
+      const row = el('div', { class: 'opt ' + L[k] },
+        el('span', { class: 'l' }, L[k]),
+        el('span', { class: 't' }, o[0]),
+        el('span', { class: 'votes' },
+          el('button', { 'aria-label': 'Quitar un voto a ' + L[k], onclick: () => { votes[k] = Math.max(0, votes[k] - 1); paint(); } }, '−'),
+          n,
+          el('button', { 'aria-label': 'Sumar un voto a ' + L[k], onclick: () => { votes[k]++; paint(); } }, '+')
+        ),
+        el('div', { class: 'bar' }, bar),
+        out
+      );
+      opts.append(row);
+      return { n, bar, out };
+    });
+    function paint() {
+      const total = votes.reduce((a, b) => a + b, 0) || 1;
+      rows.forEach((r, k) => { r.n.textContent = votes[k]; r.bar.style.width = (votes[k] / total * 100) + '%'; });
+    }
+    const talk = el('div', { class: 'talk', hidden: '' },
+      el('b', {}, 'Para conversar'),
+      el('ul', {},
+        el('li', {}, '¿Por qué eligieron esa opción?'),
+        el('li', {}, '¿Cómo se sentiría cada persona con cada opción?'),
+        el('li', {}, '¿Se les ocurre otra opción que no esté aquí?')
+      )
+    );
+    const reveal = el('button', { class: 'primary', onclick: () => {
+      revealed = !revealed;
+      rows.forEach((r) => { r.out.hidden = !revealed; });
+      talk.hidden = !revealed;
+      reveal.textContent = revealed ? 'Ocultar qué pasa' : '👀 Ver qué pasaría';
+    } }, '👀 Ver qué pasaría');
+    const right = el('div', { class: 'panel' },
+      el('span', { class: 'step' }, '¿Qué harían?'),
+      el('p', { class: 'ask' }, 'Levanten la tarjeta de su grupo. Use + y − para contar los votos.'),
+      opts,
+      talk,
+      el('div', { class: 'row' },
+        reveal,
+        el('button', { onclick: () => { votes.fill(0); paint(); } }, 'Borrar votos'),
+        el('button', { onclick: list }, '← Otras situaciones'),
+        i < SCENES.length - 1 ? el('button', { onclick: () => scene(i + 1) }, 'Siguiente →') : null
+      )
+    );
+    app.append(el('div', { class: 'scene' }, left, right));
+    window.scrollTo(0, 0);
+  }
+
+  list();
+})();
+</script>
+</body>
+</html>

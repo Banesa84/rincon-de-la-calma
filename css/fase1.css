@@ -1,0 +1,292 @@
+/* =========================================================
+   Fase 1: mapa de la vereda, semillas y jardín,
+   Sopla burbujas y La nube que crece
+   ========================================================= */
+
+/* ---------- Mapa de la vereda (menú) ---------- */
+.menu .menu__mascot { display: none; }
+.vmap {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - 230px); margin-inline: auto;
+  border-radius: 28px; overflow: hidden;
+  background: url("../assets/fase1/mapa-vereda.jpg") center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 5px #fff, 0 14px 34px rgba(38, 58, 74, .22);
+}
+@supports (aspect-ratio: 16 / 9) {
+  .vmap { width: min(100%, calc((100dvh - 230px) * 16 / 9)); }
+}
+.vmap__place {
+  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  border: 0; background: none; padding: 0; cursor: pointer; z-index: 2;
+  font: inherit; color: var(--c-ink);
+  transition: transform .25s var(--ease-bounce);
+}
+.vmap__place:hover, .vmap__place:focus-visible { transform: translate(-50%, -50%) scale(1.1); z-index: 3; }
+.vmap__pin {
+  width: clamp(54px, 6.2vw, 86px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; padding: 4%;
+  background: radial-gradient(circle at 35% 30%, #fff 20%, var(--c) 80%);
+  border: 4px solid #fff; box-shadow: 0 5px 0 var(--c-d), 0 10px 18px rgba(38, 58, 74, .28);
+}
+.vmap__pin .kit, .vmap__pin svg { width: 100%; height: 100%; object-fit: contain; }
+.vmap__label {
+  display: flex; flex-direction: column; align-items: center; line-height: 1.1;
+  padding: 5px 12px 6px; border-radius: 14px; background: rgba(255, 253, 248, .94);
+  box-shadow: 0 3px 10px rgba(38, 58, 74, .18); white-space: nowrap;
+}
+.vmap__label b { font-size: clamp(.78rem, .55rem + .5vw, 1rem); }
+.vmap__label small { font-size: .74em; font-weight: 700; color: var(--ink-soft); }
+.vmap__new {
+  position: absolute; top: -10px; right: -16px;
+  padding: 2px 9px; border-radius: 999px; font-size: .72em; font-weight: 900;
+  background: #ff6f61; color: #fff; box-shadow: 0 3px 0 #c94b3f;
+  animation: vmap-new 1.6s ease-in-out infinite;
+}
+.vmap__place.is-new .vmap__pin { animation: vmap-glow 2.2s ease-in-out infinite; }
+@keyframes vmap-new { 50% { transform: scale(1.12) rotate(-4deg); } }
+@keyframes vmap-glow { 50% { box-shadow: 0 5px 0 var(--c-d), 0 0 0 10px rgba(255, 255, 255, .55), 0 10px 18px rgba(38, 58, 74, .28); } }
+
+.vmap__nubi {
+  --x: 56%; --y: 80%;
+  position: absolute; left: var(--x); top: var(--y); z-index: 1;
+  width: clamp(70px, 9vw, 130px); transform: translate(-50%, -78%);
+  transition: left .6s ease-in-out, top .6s ease-in-out;
+  pointer-events: none; filter: drop-shadow(0 8px 10px rgba(38, 58, 74, .25));
+}
+.vmap__nubi img { width: 100%; display: block; animation: m-bob 3s ease-in-out infinite; }
+.vmap__nubi.is-walking img { animation: vmap-hop .3s ease-in-out infinite; }
+@keyframes vmap-hop { 50% { transform: translateY(-12%) rotate(4deg); } }
+
+/* ---------- Contador de semillas ---------- */
+.seed-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  min-height: 52px; padding: 4px 16px 4px 8px; border-radius: 999px; cursor: pointer;
+  border: 3px solid #fff; background: #fff4d6; color: #6e4d00; font: inherit; font-weight: 900; font-size: 1.1em;
+  box-shadow: 0 4px 0 #e3b43c, 0 8px 14px rgba(38, 58, 74, .14);
+}
+.seed-chip__ic { width: 36px; height: 36px; object-fit: contain; }
+.seed-toast {
+  position: fixed; z-index: 50; top: 84px; right: 170px;
+  display: flex; align-items: center; gap: 4px; pointer-events: none;
+  font-weight: 900; font-size: 1.3em; color: #6e4d00;
+  animation: seed-fly 1.6s ease-out forwards;
+}
+.seed-toast__ic { width: 52px; height: 52px; object-fit: contain; }
+@keyframes seed-fly {
+  0% { opacity: 0; transform: translateY(40px) scale(.6); }
+  25% { opacity: 1; transform: translateY(0) scale(1.15); }
+  70% { opacity: 1; transform: translateY(-30px) scale(1); }
+  100% { opacity: 0; transform: translateY(-70px) scale(.6); }
+}
+
+/* ---------- Jardín ---------- */
+.garden__layout { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 20px; align-items: start; }
+.garden__side { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.garden__mascot { width: 100%; --monster-size: 200px; }
+.garden__water { display: block; width: min(200px, 100%); margin-inline: auto; animation: m-bob 1.2s ease-in-out infinite; }
+.garden__bag { width: 54px; height: 54px; object-fit: contain; }
+.garden__pouch { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1em; }
+.garden__seed { width: 40px; height: 40px; }
+.garden__msg { font-weight: 700; color: var(--ink-soft); min-height: 2.6em; }
+.garden__bed {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  padding: 18px; border-radius: 28px;
+  background: linear-gradient(#9fd88a, #79c06a); border: 5px solid #fff;
+  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .08), 0 12px 26px rgba(38, 58, 74, .18);
+}
+.garden__plot {
+  aspect-ratio: 5 / 6; border: 0; border-radius: 18px; padding: 4px; cursor: pointer;
+  background: rgba(255, 255, 255, .22); transition: background .2s;
+}
+.garden__plot:hover { filter: brightness(1.06); }
+.garden__plot {
+  display: grid; align-items: end; justify-items: center;
+  background: url("../assets/fase1/parcela.png") center 92% / 92% auto no-repeat, rgba(255, 255, 255, .18);
+}
+.garden__plot .plant { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; padding-bottom: 14%; }
+.plant__img { display: block; max-width: 72%; max-height: 92%; object-fit: contain; }
+.plant__img--s1 { max-width: 62%; }
+.plant__img--s2 { max-width: 64%; max-height: 62%; }
+.plant__img--s3 { max-height: 84%; }
+.garden__plot.is-bloom .plant__bloom { transform-origin: 50% 100%; animation: bloom-sway 3.4s ease-in-out infinite; }
+@keyframes bloom-sway { 50% { transform: rotate(5deg); } }
+
+/* ---------- Sopla burbujas ---------- */
+.bubbles__stage {
+  position: relative; height: clamp(260px, calc(100dvh - 340px), 520px); border-radius: 30px; overflow: hidden;
+  background: linear-gradient(#bfe8fb, #e9f8ff 70%, #d7f1df); border: 5px solid #fff;
+  box-shadow: 0 12px 28px rgba(38, 58, 74, .16);
+}
+.bubbles__sky { position: absolute; inset: 0; z-index: 2; }
+.bubbles__mascot { position: absolute; left: 50%; bottom: 0; transform: translateX(-62%); width: min(300px, 46%); --monster-size: 300px; z-index: 1; }
+.bubble-b {
+  --d: 36px;
+  position: absolute; left: calc(50% + min(90px, 13%)); bottom: 52%;
+  width: var(--d); height: var(--d); border-radius: 50%;
+  transform: translate(-50%, 50%);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 9%, transparent 10%),
+    radial-gradient(circle at 70% 75%, rgba(255, 255, 255, .5) 0 6%, transparent 7%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .08) 55%, rgba(150, 210, 255, .45) 70%, rgba(255, 170, 235, .7) 86%, rgba(255, 255, 255, .9) 100%);
+  box-shadow: inset 0 0 18px rgba(140, 200, 255, .5);
+  touch-action: none;
+}
+.bubble-b.is-growing { transition: none; }
+.bubble-b.is-free {
+  cursor: pointer;
+  animation: bubble-fly var(--fly, 4s) ease-out forwards, bubble-wobble 1.4s ease-in-out infinite;
+}
+@keyframes bubble-fly {
+  to { bottom: 115%; margin-left: var(--sway, 0px); }
+}
+@keyframes bubble-wobble { 50% { scale: 1.06 .94; } }
+.bubble-pop { position: absolute; width: 90px; transform: translate(-50%, -50%); pointer-events: none; animation: bubble-pop .55s ease-out forwards; }
+.bubble-pop .kit { width: 100%; }
+@keyframes bubble-pop { from { opacity: 1; scale: .5; } to { opacity: 0; scale: 1.4; } }
+.bubbles__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 24px; }
+.bubbles__hold { user-select: none; -webkit-user-select: none; touch-action: none; min-width: 300px; }
+.bubbles__hold-ic { width: 44px; height: 44px; display: grid; }
+.bubbles__hold-ic .kit { width: 100%; height: 100%; }
+.bubbles__hold.is-holding { transform: translateY(5px) scale(1.04); box-shadow: 0 1px 0 var(--b-d), 0 0 0 10px rgba(123, 98, 201, .22); }
+.bubbles__coach {
+  font-weight: 800; font-size: 1.1em; padding: 10px 18px; border-radius: 18px;
+  background: var(--plate, rgba(255, 253, 248, .9)); min-width: 260px; text-align: center;
+}
+
+/* ---------- La nube que crece ---------- */
+.nube__layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.nube__stage {
+  position: relative; min-height: clamp(320px, calc(100dvh - 260px), 520px); border-radius: 30px; overflow: hidden;
+  background: linear-gradient(#cfe9f8, #f3fbff 75%); border: 5px solid #fff;
+  box-shadow: 0 12px 28px rgba(38, 58, 74, .16);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+}
+.nube__box {
+  --lv: 1; --soft: #eef3f8; --edge: #b8c6d4;
+  position: absolute; left: 50%; top: 42%; width: min(380px, 70%);
+  transform: translate(-50%, -50%) scale(calc(.5 + var(--lv) * .14));
+  transition: transform .5s var(--ease-bounce);
+}
+.nube__cloud { position: relative; cursor: grab; touch-action: none; animation: m-bob 4s ease-in-out infinite; }
+.nube__cloud:active { cursor: grabbing; }
+.nube__img { display: block; width: 100%; filter: drop-shadow(0 10px 14px rgba(38, 58, 74, .18)); pointer-events: none; }
+.nube__tint {
+  position: absolute; inset: 0; pointer-events: none;
+  background: var(--tint-c, #fff); opacity: var(--tint, 0); mix-blend-mode: multiply;
+  -webkit-mask: url("../assets/fase1/nube-grande.png") center / 100% 100% no-repeat;
+  mask: url("../assets/fase1/nube-grande.png") center / 100% 100% no-repeat;
+  transition: opacity .5s, background-color .5s;
+}
+.nube__face { position: absolute; left: 50%; top: 56%; width: 22%; transform: translate(-50%, -50%); }
+.nube__face .face { width: 100%; height: auto; display: block; }
+.nube__mascot { width: min(200px, 40%); --monster-size: 200px; margin-bottom: 4px; z-index: 2; }
+.nube__box.is-breathing { animation: nube-breathe 6.5s ease-in-out; }
+@keyframes nube-breathe { 45% { scale: 1.15; } 100% { scale: .9; } }
+.nube__box.is-swaying .nube__cloud { animation: nube-sway .9s ease-in-out infinite; }
+@keyframes nube-sway { 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+
+/* Clima de cada emoción */
+.nube__fx { position: absolute; inset: 0; pointer-events: none; }
+.nube__fx i { position: absolute; left: var(--x); opacity: 0; }
+[data-weather="rain"] .nube__fx i, [data-weather="shiver"] .nube__fx i {
+  top: 70%; width: 7px; height: 16px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: #6fb3e3; animation: nube-rain 1.2s linear var(--t) infinite;
+}
+[data-weather="shiver"] .nube__fx i { background: #a28bd8; }
+[data-weather="shiver"] .nube__cloud { animation: nube-shiver .18s linear infinite; }
+@keyframes nube-shiver { 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
+@keyframes nube-rain { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(160px); } }
+[data-weather="storm"] .nube__fx i {
+  top: 66%; width: 22px; height: 46px;
+  background: #ffd45c; clip-path: polygon(40% 0, 100% 0, 62% 42%, 92% 42%, 20% 100%, 38% 55%, 8% 55%);
+  animation: nube-bolt 1.6s steps(1) var(--t) infinite;
+}
+@keyframes nube-bolt { 0%, 70% { opacity: 0; } 72%, 85% { opacity: 1; } 86% { opacity: 0; } }
+[data-weather="storm"] .nube__cloud { animation: nube-shiver .3s linear infinite; }
+[data-weather="sun"] .nube__fx::before {
+  content: ""; position: absolute; left: 62%; top: -18%; width: 46%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(#fff6c2 30%, #ffd45c 60%, rgba(255, 212, 92, 0) 72%);
+  animation: nube-sun 6s linear infinite;
+}
+@keyframes nube-sun { to { rotate: 360deg; } }
+[data-weather="sun"] .nube__fx i, [data-weather="stars"] .nube__fx i {
+  top: calc(10% + var(--r) * 2); width: 18px; height: 18px; background: #ffd45c;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+  animation: nube-twinkle 1.6s ease-in-out var(--t) infinite;
+}
+[data-weather="stars"] .nube__fx i { background: #ffb36b; }
+@keyframes nube-twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.2) rotate(var(--r)); } }
+[data-weather="swirl"] .nube__fx i {
+  top: 72%; width: 26px; height: 26px; border-radius: 50%; border: 4px solid #8fcf7a; border-right-color: transparent;
+  animation: nube-swirl 1.8s linear var(--t) infinite;
+}
+@keyframes nube-swirl { 0% { opacity: 0; transform: translateY(0) rotate(0); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-60px) rotate(540deg); } }
+
+.nube__burst { position: absolute; left: calc(50% + var(--x)); top: 40%; width: 70px; pointer-events: none; animation: nube-up 1.4s ease-out var(--d) both; }
+.nube__burst .kit { width: 100%; }
+@keyframes nube-up { from { opacity: 0; transform: translateY(20px) scale(.5); } 30% { opacity: 1; } to { opacity: 0; transform: translateY(-120px) scale(1.1); } }
+
+.nube__panel { display: flex; flex-direction: column; gap: 14px; }
+.nube__panel h3 { font-size: 1.3em; color: #1f4a54; }
+.nube__emotions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.nube__emo {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px;
+  border: 3px solid var(--c); border-radius: 20px; background: var(--c-soft); color: var(--c-ink);
+  font: inherit; font-weight: 800; cursor: pointer; min-height: 60px;
+}
+.nube__emo .face { width: 56px; height: 56px; }
+.nube__emo:hover { transform: translateY(-3px); }
+.nube__sizer { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.nube__step { width: 64px; min-height: 64px; padding: 0; font-size: 1.8em; }
+.nube__size { min-width: 9em; text-align: center; font-size: 1.15em; font-weight: 700; }
+.nube__size b { font-size: 1.5em; }
+.nube__tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.nube__tool {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 64px;
+  border: 3px solid #d6e3ec; border-radius: 18px; background: #fff; font: inherit; font-weight: 800; cursor: pointer; text-align: left;
+}
+.nube__tool:disabled { opacity: .5; cursor: wait; }
+.nube__tool-ic { position: relative; width: 46px; height: 46px; flex: none; display: grid; place-items: center; }
+.nube__tool-ic .kit { width: 100%; height: 100%; object-fit: contain; }
+.nube__tool-ic b { position: absolute; color: #6e4d00; font-size: 1.2em; }
+.nube__now { font-weight: 800; color: #553a99; }
+.nube__count { display: flex; justify-content: center; gap: 10px; }
+.nube__count span {
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 900; font-size: 1.4em; background: #eef3f8; color: #8a9aa8; transition: all .3s var(--ease-bounce);
+}
+.nube__count span.is-on { background: #ffd45c; color: #6e4d00; transform: scale(1.15); }
+.nube__end { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Pantallas medianas y pequeñas ---------- */
+@media (max-width: 900px) {
+  .garden__layout, .nube__layout { grid-template-columns: 1fr; }
+  .garden__mascot { --monster-size: 150px; }
+}
+@media (max-width: 700px) {
+  .vmap {
+    aspect-ratio: auto; width: 100%; max-height: none; overflow: visible;
+    background: none; box-shadow: none; border-radius: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  }
+  .vmap__place {
+    position: relative; left: auto; top: auto; transform: none;
+    padding: 14px 8px; border-radius: 22px; background: rgba(255, 253, 248, .92);
+    box-shadow: 0 5px 0 var(--c-d), 0 10px 16px rgba(38, 58, 74, .12);
+  }
+  .vmap__place:hover, .vmap__place:focus-visible { transform: none; }
+  .vmap__label { background: none; box-shadow: none; white-space: normal; text-align: center; }
+  .vmap__nubi { display: none; }
+  .vmap__new { right: 6px; top: -8px; }
+  .menu .menu__mascot { display: block; }
+  .seed-chip { min-height: 46px; padding: 2px 12px 2px 6px; }
+  .seed-chip__ic { width: 30px; height: 30px; }
+  .seed-toast { right: 120px; top: 70px; }
+  .bubbles__hold { min-width: 0; width: 100%; }
+  .nube__emotions { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vmap__new, .vmap__place.is-new .vmap__pin, .vmap__nubi img, .bubble-b.is-free, .nube__cloud, .nube__fx i, .nube__fx::before, .garden__plot .plant__bloom { animation: none !important; }
+  .bubble-b.is-free { opacity: .9; }
+}

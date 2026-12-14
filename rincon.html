@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#a9def3">
+  <meta name="description" content="El Rincón de la Calma: aplicación educativa para reconocer, comprender, expresar y regular las emociones.">
+  <title>El Rincón de la Calma</title>
+  <link rel="icon" href="assets/icons/app-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/app-180.png">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/fase1.css">
+  <link rel="stylesheet" href="css/fase2.css">
+  <link rel="stylesheet" href="css/fase3.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-mood="day">
+
+  <!-- ============ Fondo ilustrado (decorativo) ============ -->
+  <div class="scenery" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="scenery-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="sky-top"/>
+          <stop offset="1" class="sky-bottom"/>
+        </linearGradient>
+        <path id="scenery-cloud" d="M0 40 C0 18 22 6 40 14 C48 0 74 -2 84 14 C100 6 122 16 120 36 C134 40 134 60 116 62 L10 62 C-6 60 -8 44 0 40Z"/>
+      </defs>
+      <rect width="1600" height="900" fill="url(#scenery-sky)"/>
+      <g class="sun"><circle cx="1330" cy="170" r="92" class="sun__halo"/><circle cx="1330" cy="170" r="64"/></g>
+      <g class="moon"><path d="M1330 110 a70 70 0 1 0 60 110 a56 56 0 1 1 -60 -110Z"/></g>
+      <g class="stars">
+        <circle cx="200" cy="120" r="3"/><circle cx="420" cy="80" r="2.5"/><circle cx="640" cy="150" r="3"/>
+        <circle cx="900" cy="90" r="2"/><circle cx="1120" cy="200" r="3"/><circle cx="1500" cy="110" r="2.5"/>
+        <circle cx="300" cy="260" r="2"/><circle cx="1000" cy="280" r="2"/>
+      </g>
+      <path class="hill hill--back" d="M0 620 C300 540 520 580 800 620 C1080 660 1300 560 1600 580 L1600 900 L0 900Z"/>
+      <g class="trees">
+        <g transform="translate(250 560)"><rect x="-6" y="0" width="12" height="40" rx="4" class="trunk"/><circle cx="0" cy="-8" r="34" class="leaf"/></g>
+        <g transform="translate(1180 575)"><rect x="-6" y="0" width="12" height="40" rx="4" class="trunk"/><circle cx="0" cy="-8" r="40" class="leaf"/></g>
+        <g transform="translate(1290 590)"><rect x="-5" y="0" width="10" height="34" rx="4" class="trunk"/><circle cx="0" cy="-6" r="28" class="leaf"/></g>
+      </g>
+      <path class="hill hill--mid" d="M0 710 C260 650 520 690 760 720 C1040 760 1300 680 1600 700 L1600 900 L0 900Z"/>
+      <g class="bushes">
+        <g transform="translate(140 705)"><circle r="22" class="bush"/><circle cx="-8" cy="-6" r="3.5" class="cherry"/><circle cx="7" cy="2" r="3.5" class="cherry"/><circle cx="2" cy="-12" r="3.5" class="cherry"/></g>
+        <g transform="translate(210 715)"><circle r="18" class="bush"/><circle cx="-5" cy="-3" r="3.5" class="cherry"/><circle cx="6" cy="-9" r="3.5" class="cherry"/></g>
+        <g transform="translate(1450 712)"><circle r="22" class="bush"/><circle cx="-6" cy="-4" r="3.5" class="cherry"/><circle cx="8" cy="3" r="3.5" class="cherry"/></g>
+      </g>
+      <path class="hill hill--front" d="M0 800 C300 770 600 790 900 810 C1200 830 1400 790 1600 800 L1600 900 L0 900Z"/>
+    </svg>
+    <!-- Paisajes ilustrados: de día y al atardecer (Rincón de la calma) -->
+    <div class="scenery__art scenery__art--day"></div>
+    <div class="scenery__art scenery__art--calm"></div>
+    <!-- Nubes del kit de interfaz (de día y en el rincón de la calma) -->
+    <div class="sky-clouds">
+      <img class="kcloud kcloud--1 kcloud--day" src="assets/ui/cloud-white.png" alt="">
+      <img class="kcloud kcloud--2 kcloud--day" src="assets/ui/cloud-blue.png" alt="">
+      <img class="kcloud kcloud--3 kcloud--day" src="assets/ui/cloud-mint.png" alt="">
+      <img class="kcloud kcloud--1 kcloud--calm" src="assets/ui/cloud-purple.png" alt="">
+      <img class="kcloud kcloud--2 kcloud--calm" src="assets/ui/cloud-pink.png" alt="">
+      <img class="kcloud kcloud--3 kcloud--calm" src="assets/ui/cloud-purple.png" alt="">
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <!-- ============ Barra superior ============ -->
+    <header class="topbar">
+      <button class="icon-btn icon-btn--home" id="btn-home" type="button" aria-label="Volver al inicio" title="Volver al inicio" hidden></button>
+      <p class="topbar__title"><span class="topbar__dot" aria-hidden="true"></span><span>El Rincón de la Calma</span></p>
+      <button class="icon-btn" id="btn-ambient" type="button" aria-pressed="true"></button>
+      <button class="icon-btn" id="btn-sound" type="button" aria-pressed="true"></button>
+    </header>
+
+    <main class="stage" id="stage">
+
+      <!-- 1. Bienvenida -->
+      <section class="screen" id="screen-welcome" data-mood="day" aria-labelledby="welcome-title">
+        <div class="welcome">
+          <div class="welcome__mascot" data-monster="welcome"></div>
+          <div class="welcome__content">
+            <div class="welcome__sign">
+              <p class="eyebrow">¡Te damos la bienvenida!</p>
+              <h1 class="welcome__title" id="welcome-title">El Rincón<br>de la Calma</h1>
+            </div>
+            <div class="bubble" id="welcome-bubble">
+              <p id="welcome-msg">¡Hola! Soy <span data-mascot-name>Nubi</span>. Juntos vamos a conocer nuestras emociones y a encontrar la calma.</p>
+            </div>
+            <div class="welcome__actions">
+              <button class="btn btn--primary btn--xl" id="btn-start" type="button"></button>
+              <button class="link-btn link-btn--help" type="button" data-go="guide"><img src="assets/ui/ic-help.png" alt="" class="link-btn__ic">Guía para docentes</button>
+              <a class="link-btn link-btn--help" href="index.html"><img src="assets/ui/ic-back.png" alt="" class="link-btn__ic">Menú del OVA</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Menú de actividades -->
+      <section class="screen" id="screen-menu" data-mood="day" aria-labelledby="menu-title">
+        <div class="screen__inner menu">
+          <div class="menu__head">
+            <div class="menu__mascot" data-monster="menu"></div>
+            <div class="menu__text">
+              <h2 id="menu-title">¿Qué quieres hacer hoy?</h2>
+              <p class="lead">Toca un lugar de la vereda para jugar. Con la casita puedes volver aquí cuando quieras.</p>
+            </div>
+          </div>
+          <div class="menu__grid" id="menu-grid"></div>
+        </div>
+      </section>
+
+      <!-- 3. Explorador de emociones -->
+      <section class="screen" id="screen-explorer" data-mood="day" aria-labelledby="explorer-title"></section>
+
+      <!-- 4. Opción múltiple -->
+      <section class="screen" id="screen-quiz" data-mood="day" aria-labelledby="quiz-title"></section>
+
+      <!-- 5. Teclado numérico 1–5 -->
+      <section class="screen" id="screen-intensity" data-mood="day" aria-labelledby="intensity-title"></section>
+
+      <!-- 6. Zona de tranquilidad -->
+      <section class="screen" id="screen-calm" data-mood="calm" aria-labelledby="calm-title"></section>
+
+      <!-- Fase 1: juegos nuevos -->
+      <section class="screen" id="screen-bubbles" data-mood="day" aria-labelledby="bubbles-title"></section>
+      <section class="screen" id="screen-nube" data-mood="day" aria-labelledby="nube-title"></section>
+      <section class="screen" id="screen-garden" data-mood="day" aria-labelledby="garden-title"></section>
+      <section class="screen" id="screen-cuerpo" data-mood="day" aria-labelledby="cuerpo-title"></section>
+      <section class="screen" id="screen-memoria" data-mood="day" aria-labelledby="memo-title"></section>
+      <section class="screen" id="screen-caja" data-mood="day" aria-labelledby="caja-title"></section>
+      <section class="screen" id="screen-cancion" data-mood="day" aria-labelledby="canto-title"></section>
+      <section class="screen" id="screen-imita" data-mood="day" aria-labelledby="imita-title"></section>
+      <section class="screen" id="screen-estrella" data-mood="day" aria-labelledby="estrella-title"></section>
+      <section class="screen" id="screen-sonidos" data-mood="day" aria-labelledby="sonidos-title"></section>
+
+      <!-- 7. Guía para docentes -->
+      <section class="screen" id="screen-guide" data-mood="day" aria-labelledby="guide-title">
+        <article class="screen__inner guide card">
+          <img class="guide__hero" src="assets/escenas/bienvenida.jpg" alt="Dos estudiantes y Nubi sentados frente a una casita rural, mirando un dibujo." loading="lazy">
+          <h2 id="guide-title">Guía para docentes y acompañantes</h2>
+          <p>Esta aplicación forma parte de la estrategia pedagógica del proyecto de investigación <em>«El Rincón de la Calma como estrategia pedagógica para fortalecer la regulación emocional en un aula multigrado rural»</em> (Maestría en Docencia Universitaria, Universidad de Nariño).</p>
+          <p>Está pensada para estudiantes de 1.º a 5.º de primaria (5 a 13 años), con el acompañamiento de un adulto. Es un recurso <strong>educativo</strong>: no es una prueba, no diagnostica y no sustituye la atención profesional.</p>
+
+          <h3>Actividades y categorías de análisis</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Actividad</th><th scope="col">Categoría</th><th scope="col">Qué observar</th></tr></thead>
+              <tbody>
+                <tr><td>Conoce las emociones</td><td>Reconocimiento</td><td>¿Nombra la emoción? ¿La relaciona con sensaciones del cuerpo?</td></tr>
+                <tr><td>Detective de emociones</td><td>Comprensión</td><td>¿Busca pistas (lo que pasó, la cara, el cuerpo) antes de responder? ¿Acepta que otras personas sientan distinto? En «¿Y tú qué harías?», ¿qué estrategia elige?</td></tr>
+                <tr><td>El cuerpo habla</td><td>Reconocimiento</td><td>¿Relaciona cada emoción con señales del cuerpo? ¿Señala en su propio cuerpo dónde la siente?</td></tr>
+                <tr><td>Memoria de caras</td><td>Reconocimiento</td><td>¿Reconoce y nombra la emoción por la expresión? ¿Relaciona la cara con una situación?</td></tr>
+                <tr><td>Mi caja de calma</td><td>Autorregulación</td><td>¿Qué estrategias elige? ¿Puede explicar cuándo las usaría? La hoja impresa se puede llevar al rincón físico del aula o a casa.</td></tr>
+                <tr><td>Canción de las emociones</td><td>Vocabulario y ánimo del grupo</td><td>¿Canta las palabras de las emociones? ¿Sigue el ritmo con las palmas? Se puede cantar con todo el grupo frente al tablero.</td></tr>
+                <tr><td><span data-mascot-name>Nubi</span> imita</td><td>Reconocimiento</td><td>¿Identifica la emoción por los ojos, las cejas y la boca? ¿Se anima a imitar expresiones con un compañero?</td></tr>
+                <tr><td>Traza la estrella</td><td>Autorregulación</td><td>¿Traza despacio, siguiendo la respiración? ¿Prefiere trazar o dejar que el punto lo guíe?</td></tr>
+                <tr><td>Sonidos de la vereda</td><td>Atención plena</td><td>¿Escucha con atención antes de tocar? ¿Logra quedarse en silencio en la escucha final?</td></tr>
+                <tr><td>¿Qué tan grande es?</td><td>Expresión</td><td>¿Se anima a contar una emoción y su intensidad? ¿Usa palabras para describirla?</td></tr>
+                <tr><td>Rincón de la calma</td><td>Autorregulación</td><td>¿Sigue el ritmo de la respiración? ¿Busca el recurso por iniciativa propia?</td></tr>
+                <tr><td>Sopla burbujas</td><td>Autorregulación</td><td>¿Toma aire despacio para hacer burbujas grandes? ¿Sopla más largo de lo que inhala?</td></tr>
+                <tr><td>La nube que crece</td><td>Expresión y autorregulación</td><td>¿Muestra el tamaño de su emoción? ¿Qué herramienta elige para acompañarla? ¿Decide dejarla así?</td></tr>
+                <tr><td>El jardín de <span data-mascot-name>Nubi</span></td><td>Motivación</td><td>Las semillas se ganan por participar, no por acertar. El jardín se vacía al cerrar la página.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Sugerencias para el aula multigrado</h3>
+          <ul>
+            <li>Formen parejas de estudiantes mayores y menores: quien lee con fluidez acompaña a quien está empezando.</li>
+            <li>El botón <strong>«Escuchar»</strong> lee los textos en voz alta para quienes aún no leen solos, con la voz de Nubi. Si alguna frase no está grabada, usa la voz instalada en el equipo.</li>
+            <li>Después de cada actividad, conversen: «¿Te ha pasado algo parecido?». Nunca obliguen a nadie a contar experiencias personales.</li>
+            <li>El Rincón de la calma puede usarse en cualquier momento de la jornada, no solo cuando hay un conflicto.</li>
+          </ul>
+
+          <h3>Privacidad</h3>
+          <p>La aplicación funciona sin internet y <strong>no guarda nombres, respuestas ni emociones</strong>. Lo único que recuerda el equipo es si el sonido está encendido o apagado.</p>
+
+          <div class="guide__actions">
+            <button class="btn btn--primary" type="button" data-go="welcome">Volver a la bienvenida</button>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <noscript>
+    <div class="noscript">Para usar El Rincón de la Calma necesitas activar JavaScript en el navegador.</div>
+  </noscript>
+
+  <!-- Orden de carga: configuración → servicios → componentes → pantallas → arranque -->
+  <script src="js/config/emociones.js" defer></script>
+  <script src="js/config/preguntas.js" defer></script>
+  <script src="js/config/voz-juegos.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="assets/voz/voz.js" defer></script>
+  <script src="js/voz.js" defer></script>
+  <script src="js/speech.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/monster.js" defer></script>
+  <script src="js/scenes.js" defer></script>
+  <script src="js/navigation.js" defer></script>
+  <script src="js/emotions.js" defer></script>
+  <script src="js/quiz.js" defer></script>
+  <script src="js/intensity.js" defer></script>
+  <script src="js/calm.js" defer></script>
+  <script src="js/garden.js" defer></script>
+  <script src="js/bubbles.js" defer></script>
+  <script src="js/nube.js" defer></script>
+  <script src="js/cuerpo.js" defer></script>
+  <script src="js/memoria.js" defer></script>
+  <script src="js/caja.js" defer></script>
+  <script src="js/cancion.js" defer></script>
+  <script src="js/imita.js" defer></script>
+  <script src="js/estrella.js" defer></script>
+  <script src="js/sonidos.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

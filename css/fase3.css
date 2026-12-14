@@ -1,0 +1,202 @@
+/* =========================================================
+   Fase 3: Mi caja de calma y Canción de las emociones
+   ========================================================= */
+
+/* ---------- Mi caja de calma ---------- */
+.caja__layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+.caja__ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.caja__idea {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  min-height: 64px; padding: 10px 14px; border-radius: 18px;
+  border: 3px solid #d6e6ee; background: #fff; color: #1f4a54;
+  font: inherit; font-weight: 800; cursor: pointer; transition: transform .15s, background .2s, border-color .2s;
+}
+.caja__idea:hover { transform: translateY(-2px); }
+.caja__idea[aria-pressed="true"] { background: #f3eefd; border-color: #a28bd8; box-shadow: 0 4px 0 #a28bd8; }
+.caja__idea.is-off { opacity: .55; }
+.caja__emoji { font-size: 1.8em; line-height: 1; }
+.caja__side { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.caja__mascot { --monster-size: 150px; }
+.caja__box {
+  position: relative; padding: 34px 14px 14px; border-radius: 10px 10px 22px 22px;
+  background: linear-gradient(180deg, #e7b46a, #d39a4c); border: 4px solid #a8743a;
+  box-shadow: inset 0 -8px 0 #b98a5e;
+}
+.caja__lid {
+  position: absolute; left: -10px; right: -10px; top: -14px; height: 34px; border-radius: 12px;
+  background: linear-gradient(180deg, #f0c27c, #e0a95a); border: 4px solid #a8743a;
+  transform-origin: 10% 100%; transform: rotate(-14deg); transition: transform .5s var(--ease-bounce, ease-out);
+}
+.caja__box.is-full .caja__lid { transform: rotate(0); }
+.caja__slots { display: grid; gap: 8px; }
+.caja__slot {
+  display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px;
+  border-radius: 14px; background: rgba(255, 255, 255, .45); border: 2px dashed rgba(255, 255, 255, .9);
+  font-weight: 800; color: #5a3a12;
+}
+.caja__slot.is-full { background: #fffaf0; border-style: solid; border-color: #fff; }
+.caja__q { width: 1.8em; height: 1.8em; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .7); color: #a8743a; }
+.caja__msg { font-weight: 700; color: #1f4a54; min-height: 2.8em; }
+.caja__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Hoja imprimible: solo se ve al imprimir */
+.caja-print { display: none; }
+@media print {
+  body.is-printing-caja * { visibility: hidden !important; }
+  body.is-printing-caja .caja-print, body.is-printing-caja .caja-print * { visibility: visible !important; }
+  body.is-printing-caja .caja-print {
+    display: block; position: fixed; inset: 0; padding: 18mm; background: #fff; color: #222;
+    font-family: system-ui, sans-serif; font-size: 14pt;
+  }
+  .caja-print h1 { font-size: 26pt; margin: 0 0 6mm; }
+  .caja-print ol { margin: 4mm 0; padding-left: 8mm; line-height: 1.6; }
+  .caja-print li { margin: 3mm 0; }
+  .caja-print .caja__emoji { font-size: 18pt; margin-right: 3mm; }
+  .caja-print__name { margin-bottom: 6mm; }
+  .caja-print__draw { height: 90mm; border: 2px dashed #999; border-radius: 6mm; margin-top: 8mm; display: grid; place-items: center; color: #999; }
+  .caja-print__foot { margin-top: 6mm; color: #777; font-size: 10pt; }
+}
+
+/* ---------- Canción de las emociones ---------- */
+.canto__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1.1fr); gap: 20px; align-items: start; }
+.canto__stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.canto__mascot { width: 100%; --monster-size: 280px; }
+.canto__dots { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; justify-content: center; }
+.canto__dots li {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  border: 3px solid var(--c); background: #fff; font-weight: 900; color: #1f4a54; transition: transform .2s, background .3s;
+}
+.canto__dots li.is-on { background: var(--c); transform: scale(1.25); }
+.canto__dots li.is-done { background: color-mix(in srgb, var(--c) 45%, #fff); }
+.canto__panel { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.canto__box {
+  border-radius: 22px; padding: 18px; min-height: 170px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  background: var(--c-soft, #f3f9fc); border: 4px solid var(--c, #cfe2ea); transition: background .4s, border-color .4s;
+}
+.canto__lyric { font-size: clamp(1.3em, 2.6vw, 1.75em); font-weight: 900; color: #1f3a44; text-align: center; line-height: 1.3; }
+.canto__claps { display: flex; justify-content: center; gap: 18px; opacity: .25; transition: opacity .2s; }
+.canto__claps.is-ready { opacity: 1; }
+.canto__clap { font-size: 2.6em; filter: grayscale(1); transition: transform .15s, filter .2s; }
+.canto__clap.is-beat { transform: scale(1.25); }
+.canto__clap.is-hit { filter: none; transform: scale(1.3); }
+.canto__tap {
+  display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 96px;
+  border-radius: 26px; border: 0; background: linear-gradient(180deg, #ffd45c, #f2b632); color: #5a3a00;
+  font: inherit; font-size: 1.6em; font-weight: 900; box-shadow: 0 8px 0 #d39a1c; cursor: pointer;
+  touch-action: manipulation; user-select: none;
+}
+.canto__tap span:first-child { font-size: 1.4em; }
+.canto__tap:active { transform: translateY(5px); box-shadow: 0 3px 0 #d39a1c; }
+.canto__controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+
+@media (max-width: 860px) {
+  .caja__layout, .canto__layout { grid-template-columns: 1fr; }
+  .canto__mascot { --monster-size: 170px; }
+}
+@media (max-width: 480px) {
+  .caja__ideas { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caja__lid, .canto__dots li, .canto__clap { transition: none; }
+}
+
+/* =========================================================
+   Juegos del plan que faltaban: Nubi imita, Traza la estrella,
+   Sonidos de la vereda
+   ========================================================= */
+
+/* ---------- Nubi imita ---------- */
+.imita__modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.imita__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1.1fr); gap: 20px; align-items: start; }
+.imita__stage { display: grid; place-items: center; min-height: 320px; }
+.imita__mascot { width: 100%; --monster-size: 320px; }
+.imita__panel { display: flex; flex-direction: column; gap: 12px; }
+.imita__panel h3 { font-size: 1.3em; color: #1f4a54; }
+.imita__step { font-weight: 800; color: #4a6c78; }
+.imita__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.imita__card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px;
+  border-radius: 20px; border: 4px solid var(--c-d); background: var(--c-soft); color: var(--c-ink);
+  font: inherit; font-weight: 800; cursor: pointer; transition: transform .15s, opacity .2s;
+}
+.imita__card:hover { transform: translateY(-3px); }
+.imita__card.is-tried { opacity: .45; }
+.imita__card.is-right { background: var(--c); box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--c-d); }
+.imita__face { width: 78%; max-width: 110px; display: block; }
+.imita__face svg { width: 100%; height: auto; display: block; }
+.imita__fb { font-weight: 700; min-height: 2.6em; }
+.imita__fb.is-good { color: #1f5a33; }
+.imita__fb.is-think { color: #1d5579; }
+.imita__next { align-self: flex-end; }
+.imita__end { display: flex; flex-wrap: wrap; gap: 10px; }
+.imita__said { display: flex; flex-direction: column; gap: 8px; }
+.imita__you { padding: 10px 12px; border-radius: 14px; background: #f3eefd; color: #553a99; font-weight: 700; }
+
+/* ---------- Traza la estrella ---------- */
+.estrella__layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.estrella__stage { display: grid; place-items: center; padding: 8px; }
+.estrella__svg { width: min(100%, 520px); height: auto; touch-action: none; user-select: none; display: block; }
+.estrella__fill { fill: #fff8dc; transition: fill .8s; }
+.estrella__svg.is-done .estrella__fill { fill: #ffd45c; }
+.estrella__track { fill: none; stroke: #c9b6f2; stroke-width: 14; stroke-linejoin: round; stroke-dasharray: 2 16; stroke-linecap: round; }
+.estrella__done { fill: none; stroke: #a28bd8; stroke-width: 12; stroke-linejoin: round; stroke-linecap: round; }
+.estrella__svg.is-done .estrella__done { stroke: #e3b43c; }
+.estrella__cur { stroke-width: 12; stroke-linecap: round; }
+.estrella__cur.is-in { stroke: #7cc0ea; }
+.estrella__cur.is-out { stroke: #ff8a7a; }
+.estrella__guide { stroke: #fff; stroke-width: 5; filter: drop-shadow(0 3px 4px rgba(31, 74, 84, .35)); animation: estrella-glow 1.6s ease-in-out infinite; }
+.estrella__guide.is-in { fill: #4f9ccc; }
+.estrella__guide.is-out { fill: #e0604f; }
+.estrella__target { fill: #ffe27a; stroke: #e3b43c; stroke-width: 3; animation: estrella-glow 1.2s ease-in-out infinite; }
+@keyframes estrella-glow { 50% { opacity: .55; } }
+.estrella__side { display: flex; flex-direction: column; gap: 12px; }
+.estrella__mascot { --monster-size: 200px; }
+.estrella__label { font-size: 1.2em; font-weight: 800; color: #1f4a54; min-height: 2.6em; }
+.estrella__msg { font-weight: 700; color: #553a99; min-height: 1.4em; }
+.estrella__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Sonidos de la vereda ---------- */
+.sonidos__layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.sonidos__stage { padding: 8px; }
+.sonidos__map {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
+  background: url("../assets/fase1/mapa-vereda.jpg") center / 100% 100% no-repeat;
+}
+.sonidos__spot {
+  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: 0; background: none; padding: 0; cursor: pointer; font: inherit;
+}
+.sonidos__icon {
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .85); border: 4px dashed #4f9ccc; font-size: 1.7em; font-weight: 900; color: #1d5579;
+  box-shadow: 0 4px 10px rgba(31, 74, 84, .25); transition: transform .2s, background .3s;
+}
+.sonidos__spot:hover .sonidos__icon { transform: scale(1.12); }
+.sonidos__name { font-size: .78em; font-weight: 800; color: #1f4a54; background: rgba(255, 255, 255, .9); padding: 1px 8px; border-radius: 99px; }
+.sonidos__spot.is-found .sonidos__icon { border-style: solid; border-color: #4fa06d; background: #e4f6ea; }
+.sonidos__spot.is-tried .sonidos__icon { opacity: .5; }
+.sonidos__side { display: flex; flex-direction: column; gap: 14px; }
+.sonidos__nubi { display: grid; place-items: center; }
+.sonidos__mascot { width: 100%; --monster-size: 170px; }
+.sonidos__panel { display: flex; flex-direction: column; gap: 12px; }
+.sonidos__panel h3 { font-size: 1.3em; color: #1f4a54; }
+.sonidos__step { font-weight: 800; color: #4a6c78; }
+.sonidos__fb { font-weight: 700; min-height: 2.6em; }
+.sonidos__fb.is-good { color: #1f5a33; }
+.sonidos__fb.is-think { color: #1d5579; }
+.sonidos__warn { padding: 10px 12px; border-radius: 14px; background: #fff6d6; color: #6e4d00; font-weight: 700; }
+
+@media (max-width: 860px) {
+  .imita__layout, .estrella__layout, .sonidos__layout { grid-template-columns: 1fr; }
+  .imita__mascot { --monster-size: 200px; }
+  .imita__stage { min-height: 0; }
+  .sonidos__side { flex-direction: column-reverse; }
+  .sonidos__nubi { display: none; }
+}
+@media (max-width: 560px) {
+  .sonidos__icon { width: 36px; height: 36px; font-size: 1.05em; border-width: 3px; }
+  .sonidos__name { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .estrella__guide, .estrella__target { animation: none; }
+}

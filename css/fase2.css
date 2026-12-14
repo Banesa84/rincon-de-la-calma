@@ -1,0 +1,140 @@
+/* =========================================================
+   Fase 2: Detective de emociones, El cuerpo habla, Memoria de caras
+   ========================================================= */
+
+/* ---------- Detective (pistas en «¿Qué siente?») ---------- */
+.clues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.clue {
+  display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center;
+  min-height: 120px; padding: 10px 8px; border-radius: 18px;
+  border: 3px dashed #9ec3d6; background: #f3f9fc; color: #1f4a54;
+  font: inherit; cursor: pointer; transition: transform .15s, background .3s, border-color .3s;
+}
+.clue:hover { transform: translateY(-2px); }
+.clue__top { display: flex; align-items: center; gap: 6px; font-weight: 800; }
+.clue__ic { width: 30px; height: 30px; }
+.clue__text { font-size: .95em; color: #4a6c78; }
+.clue.is-open { border-style: solid; border-color: #f2b632; background: #fff8dc; }
+.clue.is-open .clue__text { color: #1f3a44; font-weight: 700; }
+.clues__lupa { display: inline-block; width: 28px; height: 28px; vertical-align: middle; }
+.clues__lupa .kit { width: 28px; height: 28px; }
+.clues__n { color: #b07a00; }
+
+.quiz__do { margin-top: 14px; padding: 14px; border-radius: 18px; background: #f3eefd; border: 2px solid #c9b6f2; }
+.quiz__do-ask { font-weight: 800; color: #553a99; }
+.quiz__do-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.quiz__do-row .chip-btn.is-on { background: #c9b6f2; border-color: #a28bd8; }
+.quiz__do-msg { margin-top: 8px; font-weight: 700; color: #553a99; min-height: 1.4em; }
+
+/* ---------- El cuerpo habla ---------- */
+.cuerpo__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.cuerpo__stage {
+  position: relative; width: min(100%, 440px); margin-inline: auto;
+  aspect-ratio: 560 / 600; border-radius: 28px;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, .85), rgba(255, 255, 255, .35) 70%);
+}
+.cuerpo__mascot { position: absolute; inset: 0; --monster-size: 440px; }
+.cuerpo__mascot .monster { max-width: none; height: 100%; width: 100%; }
+.cuerpo__zone {
+  position: absolute; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 64px; height: 64px;
+  border: 0; padding: 0; background: none; cursor: pointer; z-index: 2;
+}
+.cuerpo__dot {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px dashed rgba(31, 74, 84, .55); background: rgba(255, 255, 255, .55);
+  transition: transform .2s, background .3s, box-shadow .3s;
+  animation: cuerpo-pulse 2.2s ease-in-out infinite;
+}
+.cuerpo__label {
+  position: absolute; top: calc(100% - 10px); white-space: nowrap;
+  font-size: .8em; font-weight: 800; color: #1f4a54;
+  background: rgba(255, 255, 255, .9); padding: 2px 8px; border-radius: 99px;
+  pointer-events: none;
+}
+.cuerpo__zone:hover .cuerpo__dot, .cuerpo__zone.is-over .cuerpo__dot { transform: scale(1.35); background: var(--c, #fff); }
+.cuerpo__zone.is-on .cuerpo__dot {
+  border: 3px solid var(--c-d, #888); background: var(--c, #fff);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--c, #fff) 45%, transparent), 0 0 26px 8px var(--c, #fff);
+  animation: none;
+}
+@keyframes cuerpo-pulse { 50% { transform: scale(1.15); } }
+
+.cuerpo__panel { display: flex; flex-direction: column; gap: 12px; }
+.cuerpo__panel h3 { font-size: 1.3em; color: #1f4a54; }
+.cuerpo__emos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cuerpo__hint { color: #4a6c78; font-weight: 700; }
+.cuerpo__chip {
+  align-self: center; display: flex; align-items: center; gap: 10px;
+  padding: 10px 22px 10px 10px; border-radius: 99px;
+  background: var(--c); border: 4px solid var(--c-d); color: var(--c-ink);
+  font-weight: 800; font-size: 1.2em; cursor: grab; touch-action: none; user-select: none;
+  box-shadow: 0 6px 0 var(--c-d); animation: cuerpo-pulse 2.4s ease-in-out infinite;
+}
+.cuerpo__chip-face { width: 54px; height: 54px; display: block; }
+.cuerpo__chip-face svg { width: 100%; height: 100%; }
+.cuerpo__ghost {
+  position: fixed; z-index: 1000; pointer-events: none; transform: translate(-50%, -50%) scale(.8);
+  animation: none; opacity: .92; cursor: grabbing;
+}
+.cuerpo__list { display: flex; flex-direction: column; gap: 6px; padding-left: 1.1em; }
+.cuerpo__list li { font-size: 1.05em; }
+.cuerpo__you { padding: 10px 12px; border-radius: 14px; background: #f3eefd; color: #553a99; font-weight: 700; }
+.cuerpo__actions { display: flex; justify-content: flex-end; }
+
+/* ---------- Memoria de caras ---------- */
+.memo__layout { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.memo__side { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.memo__mascot { --monster-size: 190px; }
+.memo__modes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.memo__coach { font-weight: 700; color: #1f4a54; min-height: 3em; text-align: center; }
+.memo__again { margin-top: 10px; }
+.memo__board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.memo__card {
+  position: relative; aspect-ratio: 3 / 4; border: 0; padding: 0; background: none;
+  perspective: 800px; cursor: pointer; font: inherit;
+}
+.memo__board.is-scenes .memo__card { aspect-ratio: 1 / 1; }
+.memo__inner {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transition: transform .45s var(--ease-bounce, ease-out);
+}
+.memo__card.is-open .memo__inner { transform: rotateY(180deg); }
+.memo__back, .memo__front {
+  position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: grid; place-items: center; overflow: hidden;
+  box-shadow: 0 5px 0 rgba(31, 74, 84, .18);
+}
+.memo__back {
+  background: repeating-linear-gradient(45deg, #7cc0ea 0 14px, #8ccbef 14px 28px);
+  border: 4px solid #fff;
+}
+.memo__back-ic { width: 60%; height: auto; }
+.memo__front { transform: rotateY(180deg); background: #fff; border: 4px solid #e2edf2; }
+.memo__card.is-done .memo__front { border-color: var(--c-d, #f2b632); box-shadow: 0 0 0 4px var(--c, #ffe08a), 0 5px 0 rgba(31, 74, 84, .18); }
+.memo__face { width: 100%; height: 100%; display: grid; place-items: center; background: var(--c-soft); }
+.memo__face svg { width: 78%; height: auto; }
+.memo__name {
+  width: 100%; height: 100%; display: grid; place-items: center; padding: 6px;
+  background: var(--c); color: var(--c-ink); font-weight: 900; font-size: clamp(1em, 2.4vw, 1.45em);
+}
+.memo__scene { width: 100%; height: 100%; display: block; }
+.memo__scene img, .memo__scene svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+@media (max-width: 860px) {
+  .cuerpo__layout, .memo__layout { grid-template-columns: 1fr; }
+  .memo__side { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .memo__mascot { --monster-size: 120px; width: 120px; }
+  .memo__coach { flex: 1 1 200px; }
+}
+@media (max-width: 560px) {
+  .clues { grid-template-columns: 1fr; }
+  .clue { min-height: 0; flex-direction: row; justify-content: flex-start; text-align: left; }
+  .memo__board { gap: 8px; }
+  .cuerpo__zone { width: 52px; height: 52px; }
+  .cuerpo__label { font-size: .7em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cuerpo__dot, .cuerpo__chip { animation: none; }
+  .memo__inner { transition: none; }
+}

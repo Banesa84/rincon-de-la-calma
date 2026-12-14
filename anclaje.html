@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Técnicas de anclaje · Entre recreos</title>
+<style>
+/* Misma identidad de Entre recreos: system-ui, fondo lila claro, tarjetas blancas y tema rojo de la sección 2. */
+:root{font-family:system-ui,sans-serif;color:#221d3e;background:#f6f4ff;--red:#b3303c;--red-dark:#8f2430;--line:#f0d6d2;--ink:#221d3e;--soft:#fff3f0}
+*{box-sizing:border-box}
+html{background:#e8dfeb}
+body{margin:0;min-height:100dvh;background:#fafafa url("assets/entre-recreos/fondo.webp") center / cover no-repeat fixed}
+h1,h2,h3,p{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:1140px;margin:auto;padding:20px 24px;gap:12px;border-top:5px solid #c2333f}
+.brand{font-weight:850;color:var(--ink);text-decoration:none;font-size:1.24rem;background:#fff;border:1px solid var(--line);padding:8px 15px;border-radius:22px}.brand span{color:#a82a36}
+.ova-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:24px;background:#fff;border:1px solid #e9bdb7;color:var(--red-dark);font-weight:800;text-decoration:none}
+.ova-back:hover{background:#fff0ee}
+main{max-width:1140px;margin:auto;padding:12px 24px 38px}
+button,select{font:inherit}
+button{min-height:44px;padding:10px 18px;border-radius:24px;border:1px solid #e9bdb7;background:#fff;color:var(--ink);font-weight:750;cursor:pointer}
+button:hover:not(:disabled){background:#fff0ee}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.primary:hover:not(:disabled){background:var(--red-dark)}
+:focus-visible{outline:3px solid #5340a8;outline-offset:2px}
+
+/* ---------- Menú de técnicas ---------- */
+.hero{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(18px,4vw,36px);display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,3vw,30px);align-items:center}
+.hero img{width:clamp(110px,18vw,190px);display:block;animation:float 4s ease-in-out infinite alternate}
+.hero h1{font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.04;letter-spacing:-.05em}
+.sub{color:#554c6d;line-height:1.5;margin-top:10px;font-size:1.05rem}
+.tec-head h1{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 14px}
+.cards{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{width:100%;height:100%;text-align:left;display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;padding:16px;border-radius:22px;border:1px solid var(--line);background:#fff;transition:transform .2s,box-shadow .2s}
+.card:hover:not(:disabled){background:#fff;transform:translateY(-3px);box-shadow:0 12px 26px #8f243018}
+.card .ico{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:2.1rem;background:var(--c)}
+.card strong{display:block;font-size:1.12rem;margin-bottom:4px}
+.card small{display:block;color:#554c6d;font-weight:500;line-height:1.4;font-size:.95rem}
+.note{margin:20px auto 0;max-width:760px;text-align:center;color:#554c6d;line-height:1.5;background:#fff;border:1px dashed #e9bdb7;border-radius:16px;padding:12px 16px}
+
+/* ---------- Ventana de cada técnica ---------- */
+.tec-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.tec-head h1{font-size:clamp(1.6rem,4.5vw,2.6rem);letter-spacing:-.04em;line-height:1.1}
+.tec-grid{display:grid;grid-template-columns:minmax(240px,330px) 1fr;gap:18px;align-items:start}
+.para{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;line-height:1.5}
+.para h2{font-size:1.15rem;color:var(--red-dark);margin-bottom:6px}
+.para h3{font-size:1rem;color:var(--red-dark);margin:14px 0 4px}
+.para .tip{margin-top:14px;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:.95rem;color:#554c6d}
+.practice{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(12px,2.5vw,20px)}
+
+.stage{position:relative;aspect-ratio:4/3;max-height:58vh;margin:auto;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#fff 0%,#fdf1ef 55%,#f3e9fb 100%);border:1px solid var(--line)}
+.stage .nube{position:absolute;left:50%;top:46%;width:50%;margin:0;transform:translate(-50%,-50%);z-index:2}
+.stage .nube img{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:float 4s ease-in-out infinite alternate}
+.stage.paused *, .stage.paused *::before, .stage.paused *::after{animation-play-state:paused!important}
+
+/* Movimientos de Nube (solo se mueve la imagen: no cambia su apariencia) */
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-4%)}}
+@keyframes look{0%{transform:translateX(-7%) rotate(-6deg)}100%{transform:translateX(7%) rotate(6deg)}}
+@keyframes inhale{from{transform:scale(1)}to{transform:scale(1.17)}}
+@keyframes exhale{from{transform:scale(1.17)}to{transform:scale(1)}}
+@keyframes settle{from{transform:translateY(0)}to{transform:translateY(20%)}}
+@keyframes press{0%,100%{transform:translateY(20%) scale(1)}50%{transform:translateY(24%) scale(1.06,.9)}}
+@keyframes wiggle{from{transform:translateY(20%) rotate(-2.5deg)}to{transform:translateY(20%) rotate(2.5deg)}}
+@keyframes hug{from{transform:scale(1)}to{transform:scale(.95,1.02)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes rub{0%,100%{transform:translateX(0)}50%{transform:translateX(1.5%)}}
+@keyframes glow{from{filter:drop-shadow(0 0 0 #ffd6cf)}to{filter:drop-shadow(0 0 22px #ffc9c0)}}
+.stage[data-anim=look] .nube img{animation:look 4.5s ease-in-out infinite alternate}
+.stage[data-anim=inhale] .nube img{animation:inhale var(--d,4s) ease-in-out forwards}
+.stage[data-anim=full] .nube img{animation:none;transform:scale(1.17)}
+.stage[data-anim=exhale] .nube img{animation:exhale var(--d,4s) ease-in-out forwards}
+.stage[data-anim=empty] .nube img{animation:none;transform:scale(1)}
+.stage[data-anim=settle] .nube img{animation:settle 1.8s ease-out forwards}
+.stage[data-anim=press] .nube img{animation:press 3s ease-in-out infinite}
+.stage[data-anim=still] .nube img{animation:none;transform:translateY(20%)}
+.stage[data-anim=wiggle] .nube img{animation:wiggle .9s ease-in-out infinite alternate}
+.stage[data-anim=hug] .nube img{animation:hug 2.6s ease-in-out infinite alternate}
+.stage[data-anim=sway] .nube img{animation:sway 1.4s ease-in-out infinite alternate}
+.stage[data-anim=rub] .nube img{animation:rub .8s ease-in-out infinite}
+.stage[data-anim=glow] .nube img{animation:glow 2.5s ease-in-out infinite alternate,float 4s ease-in-out infinite alternate}
+
+/* Objetos que acompañan la demostración */
+.props{position:absolute;inset:0;z-index:3;pointer-events:none}
+.mano{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#fbf7ff 50%,#e6dcf7 100%);border:2px solid #b9a9e0;box-shadow:inset -4px -5px 0 #efe6fb;transform:translate(-50%,-50%);transition:left 1s ease,top 1s ease}
+.mano.l{left:30%;top:60%}.mano.r{left:70%;top:60%}
+.props[data-p=cruzadas] .mano.l,.props[data-p=golpecitos] .mano.l{left:58%;top:66%}
+.props[data-p=cruzadas] .mano.r,.props[data-p=golpecitos] .mano.r{left:42%;top:66%}
+.props[data-p=golpecitos] .mano.l{animation:tap 2.8s ease-in-out infinite}
+.props[data-p=golpecitos] .mano.r{animation:tap 2.8s ease-in-out 1.4s infinite}
+@keyframes tap{0%,40%,100%{transform:translate(-50%,-50%) scale(1)}15%{transform:translate(-50%,-38%) scale(.9)}}
+.props[data-p=frotar] .mano.l{left:46%;top:73%;animation:rubL .8s ease-in-out infinite}
+.props[data-p=frotar] .mano.r{left:54%;top:73%;animation:rubR .8s ease-in-out infinite}
+@keyframes rubL{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-30%,-58%)}}
+@keyframes rubR{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-70%,-42%)}}
+.props[data-p=objeto] .mano.l{left:44%;top:74%}.props[data-p=objeto] .mano.r{left:56%;top:74%}
+.objeto{position:absolute;left:50%;top:70%;font-size:clamp(1.6rem,5vw,2.8rem);transform:translate(-50%,-50%) rotate(-20deg);animation:turn 5s ease-in-out infinite alternate}
+@keyframes turn{from{transform:translate(-50%,-50%) rotate(-25deg)}to{transform:translate(-50%,-55%) rotate(20deg)}}
+.mariposa{position:absolute;left:50%;top:22%;font-size:clamp(1.4rem,4vw,2.2rem);transform:translate(-50%,-50%);animation:flutter 1.4s ease-in-out infinite alternate}
+@keyframes flutter{from{transform:translate(-60%,-50%) scaleX(1)}to{transform:translate(-40%,-60%) scaleX(.7)}}
+
+.burbuja{position:absolute;right:5%;top:7%;width:25%;min-width:92px;padding:3% 2%;background:#fff;border:2px solid #f0c9c3;border-radius:22px;text-align:center;box-shadow:0 8px 20px #8f243014;animation:pop .5s ease-out}
+.burbuja .e{font-size:clamp(1.8rem,6vw,3rem);line-height:1}
+.burbuja .num{display:block;font-weight:850;color:var(--red-dark);font-size:clamp(1rem,2.6vw,1.4rem);margin-top:2px}
+.dots{display:flex;justify-content:center;gap:5px;margin-top:6px;flex-wrap:wrap}
+.dots i{width:clamp(9px,1.8vw,14px);aspect-ratio:1;border-radius:50%;border:2px solid #e2a79f;background:#fff;transition:background .4s}
+.dots i.on{background:var(--red)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+.suelo{position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(#cfe9d9,#b6dcc5);border-top:3px solid #9fd0b4}
+.onda{position:absolute;left:50%;bottom:13%;width:30%;height:7%;border:3px solid #7fbf9b;border-radius:50%;transform:translateX(-50%);opacity:0;animation:onda 3s ease-out infinite}
+.onda.b{animation-delay:1.5s}
+@keyframes onda{0%{opacity:.9;width:20%}100%{opacity:0;width:70%}}
+.partes{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);display:flex;gap:8px}
+.partes span{background:#fff;border-radius:12px;padding:2px 10px;font-weight:800;font-size:clamp(.75rem,2vw,.95rem);color:#2f6b4c;opacity:.35;transition:opacity .4s}
+.partes span.on{opacity:1}
+
+.cuadro{position:absolute;left:20%;top:8%;width:60%;height:84%;border:3px dashed #e7b5ae;border-radius:10px}
+.cuadro .lado{position:absolute;font-weight:800;font-size:clamp(.7rem,1.9vw,.9rem);color:var(--red-dark);background:#fff;padding:1px 8px;border-radius:10px;white-space:nowrap;opacity:.4;transition:opacity .3s}
+.cuadro .lado.on{opacity:1;box-shadow:0 0 0 2px #e7b5ae}
+.cuadro .s0{top:-12px;left:50%;transform:translateX(-50%)}
+.cuadro .s1{right:-10px;top:50%;transform:translate(50%,-50%) rotate(90deg)}
+.cuadro .s2{bottom:-12px;left:50%;transform:translateX(-50%)}
+.cuadro .s3{left:-10px;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+.punto{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 6px #b3303c33;z-index:4}
+.punto.k0{animation:k0 var(--d,4s) linear forwards}.punto.k1{animation:k1 var(--d,4s) linear forwards}.punto.k2{animation:k2 var(--d,4s) linear forwards}.punto.k3{animation:k3 var(--d,4s) linear forwards}
+@keyframes k0{from{left:20%;top:8%}to{left:80%;top:8%}}
+@keyframes k1{from{left:80%;top:8%}to{left:80%;top:92%}}
+@keyframes k2{from{left:80%;top:92%}to{left:20%;top:92%}}
+@keyframes k3{from{left:20%;top:92%}to{left:20%;top:8%}}
+.punto.inicio{left:20%;top:8%}
+.cuenta{position:absolute;left:4%;top:5%;font-size:clamp(1.8rem,7vw,3.6rem);font-weight:900;color:var(--red);line-height:1;z-index:4}
+
+.caption{margin:14px auto 0;min-height:3.2em;font-size:clamp(1.05rem,2.5vw,1.3rem);line-height:1.45;font-weight:650;text-align:center;max-width:44ch}
+.progress{display:flex;align-items:center;gap:10px;margin:12px 0}
+.bar{flex:1;height:12px;border-radius:8px;background:#f6e3e0;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--red);border-radius:8px;transition:width .6s}
+.progress small{font-weight:750;color:#554c6d;white-space:nowrap}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.sound{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;background:#fbf7ff;border:1px solid #e5dcf6;border-radius:16px;padding:10px 14px}
+.sound label{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.sound select{min-height:40px;border-radius:12px;border:1px solid #c9bde6;padding:4px 10px;background:#fff}
+.sound input[type=range]{width:130px;accent-color:var(--red)}
+.sound input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.fin{margin-top:12px;text-align:center;background:var(--soft);border-radius:16px;padding:12px;line-height:1.5}
+.fin .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+
+@media (max-width:760px){
+  .top{padding:14px 16px}.ova-back{padding:8px 12px;font-size:.92rem}
+  main{padding:8px 14px 30px}
+  .hero{grid-template-columns:1fr;text-align:center}.hero img{margin:auto}
+  .tec-grid{grid-template-columns:1fr}
+  .practice{order:-1}
+  .stage .nube{width:54%}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero img,.stage[data-anim=float] .nube img{animation:none}
+  .stage[data-anim=look] .nube img,.stage[data-anim=wiggle] .nube img,.stage[data-anim=sway] .nube img,.stage[data-anim=rub] .nube img{animation-duration:6s}
+}
+</style>
+</head>
+<body>
+<header class="top"><a href="entre-recreos.html#menu" class="brand"><span>✦</span> Entre recreos</a><a href="entre-recreos.html#menu" class="ova-back">&larr; Volver a Entre recreos</a></header>
+<main id="app" tabindex="-1"></main>
+<script>
+"use strict";
+/*
+  Técnicas de anclaje (Entre recreos, 10 a 13 años).
+  - Cada técnica es una lista de pasos: lo que dice la voz (t), el movimiento de Nube (a),
+    el objeto que lo acompaña (p) y el tiempo para hacerlo (w, en ms, después de hablar).
+  - Nada se guarda salvo las preferencias de sonido.
+*/
+const NUBE = "assets/entre-recreos/nube.webp";
+const PREF_KEY = "entre-recreos-anclaje-sonido";
+
+const box = [];
+for (let r = 1; r <= 3; r++) {
+  box.push(
+    {t: r === 1 ? "Toma aire por la nariz mientras el punto sube." : "Toma aire.", a: "inhale", p: "cuadrado", k: 0, count: 4, d: 4000},
+    {t: "Guarda el aire.", a: "full", p: "cuadrado", k: 1, count: 4, d: 4000},
+    {t: r === 1 ? "Suelta el aire despacito por la boca." : "Suelta el aire.", a: "exhale", p: "cuadrado", k: 2, count: 4, d: 4000},
+    {t: "Espera un momento.", a: "empty", p: "cuadrado", k: 3, count: 4, d: 4000}
+  );
+}
+
+const TECNICAS = [
+  {
+    id: "sentidos", icon: "🖐️", color: "#ffe3df", name: "5, 4, 3, 2, 1: mis sentidos",
+    short: "Usa la vista, el tacto, el oído, el olfato y el gusto para volver al aquí y ahora.",
+    para: "Cuando una emoción se siente muy fuerte, la mente se va muy lejos o muy rápido. Fijarte en lo que ves, tocas, oyes, hueles y saboreas trae tu atención de vuelta al lugar donde estás.",
+    cuando: "Antes de una evaluación, después de una discusión o cuando sientas nervios.",
+    steps: [
+      {t: "Vamos a usar los cinco sentidos para volver al aquí y ahora. Puedes tener los ojos abiertos.", a: "float", w: 1200},
+      {t: "Mira a tu alrededor y busca cinco cosas que puedas ver. Nómbralas en voz baja o en tu mente.", a: "look", p: "sentido", e: "👀", n: 5, w: 12000},
+      {t: "Ahora, cuatro cosas que puedas tocar. Siente cómo son: tu ropa, la mesa, tu cabello.", a: "rub", p: "sentido", e: "✋", n: 4, w: 11000},
+      {t: "Escucha con atención. Busca tres sonidos, cercanos o lejanos.", a: "still0", p: "sentido", e: "👂", n: 3, w: 10000},
+      {t: "Busca dos olores. Si no notas ninguno, piensa en dos olores que te gusten.", a: "float", p: "sentido", e: "👃", n: 2, w: 8000},
+      {t: "Y por último, un sabor: el que sientes en tu boca o tu sabor favorito.", a: "float", p: "sentido", e: "👅", n: 1, w: 6000},
+      {t: "Muy bien. Tu atención volvió aquí, a este lugar. Nota cómo te sientes ahora.", a: "glow", w: 2000}
+    ]
+  },
+  {
+    id: "pies", icon: "👣", color: "#dff3e7", name: "Pies en la tierra",
+    short: "Siente el suelo bajo tus pies para que el cuerpo se sienta firme.",
+    para: "Sentir que el suelo te sostiene le ayuda al cuerpo a sentirse firme y seguro. Es una técnica que nadie nota, así que la puedes usar en cualquier lugar.",
+    cuando: "En el salón, en la fila o en el bus, cuando sientas que todo va muy rápido.",
+    steps: [
+      {t: "Si estás en una silla, apoya los dos pies en el suelo. Si estás de pie, separa un poco los pies.", a: "settle", p: "suelo", w: 3500},
+      {t: "Empuja el suelo suavemente con los pies… y suelta. Hazlo otra vez, despacio.", a: "press", p: "suelo-onda", w: 9000},
+      {t: "Siente el talón…", a: "still", p: "suelo-partes", parte: 0, w: 3000},
+      {t: "la planta del pie…", a: "still", p: "suelo-partes", parte: 1, w: 3000},
+      {t: "y los dedos.", a: "still", p: "suelo-partes", parte: 2, w: 3000},
+      {t: "Mueve los dedos de los pies dentro de los zapatos.", a: "wiggle", p: "suelo", w: 6000},
+      {t: "Piensa: el suelo me sostiene. Estoy aquí.", a: "still", p: "suelo-onda", w: 5000},
+      {t: "Muy bien. Puedes volver a sentir tus pies siempre que lo necesites.", a: "glow", p: "suelo", w: 2000}
+    ]
+  },
+  {
+    id: "cuadrada", icon: "🟥", color: "#fde7e4", name: "Respiración cuadrada",
+    short: "Respira en cuatro tiempos siguiendo un cuadrado.",
+    para: "Respirar despacio y con ritmo le avisa al cuerpo que puede calmarse. Contar hasta cuatro le da a la mente algo sencillo en qué fijarse.",
+    cuando: "Cuando el corazón late rápido, cuando sientes enojo o antes de hablar en público.",
+    tip: "Si contar hasta cuatro se siente largo, respira a tu ritmo y sigue el punto.",
+    steps: [
+      {t: "Vamos a dibujar un cuadrado con la respiración. Sigue el punto rojo: cada lado dura cuatro tiempos.", a: "float", p: "cuadrado", k: -1, w: 1500},
+      ...box,
+      {t: "Muy bien. Hiciste tres cuadrados. Respira ahora a tu propio ritmo.", a: "glow", w: 2000}
+    ]
+  },
+  {
+    id: "mariposa", icon: "🦋", color: "#efe6ff", name: "Abrazo de mariposa",
+    short: "Date golpecitos suaves en los hombros, uno y uno.",
+    para: "Darte golpecitos suaves, primero de un lado y luego del otro, ayuda a que el cuerpo se calme cuando sientes miedo, tristeza o preocupación.",
+    cuando: "Cuando estás asustado o asustada, cuando algo te preocupa o cuando quieres sentirte acompañado o acompañada.",
+    steps: [
+      {t: "Cruza los brazos sobre el pecho y pon las manos sobre los hombros, como si te dieras un abrazo.", a: "hug", p: "cruzadas", w: 3500},
+      {t: "Ahora da golpecitos suaves: una mano… la otra mano… despacio, como las alas de una mariposa.", a: "sway", p: "golpecitos", w: 12000},
+      {t: "Sigue así, y respira despacio.", a: "sway", p: "golpecitos", w: 10000},
+      {t: "Si te ayuda, piensa en un lugar donde te sientes en calma.", a: "sway", p: "golpecitos", w: 9000},
+      {t: "Ahora deja las manos quietas un momento… y bájalas despacio.", a: "hug", p: "cruzadas", w: 3500},
+      {t: "Muy bien. Este abrazo lo puedes usar cuando quieras.", a: "glow", w: 2000}
+    ]
+  },
+  {
+    id: "objeto", icon: "✏️", color: "#fff1cf", name: "Mi objeto ancla",
+    short: "Explora con atención algo pequeño que tengas en la mano.",
+    para: "Fijarte con mucha atención en algo que tienes en la mano trae tu mente al presente. Es como ponerle un ancla a la atención.",
+    cuando: "Cuando tus pensamientos dan muchas vueltas o te cuesta concentrarte.",
+    steps: [
+      {t: "Busca algo pequeño que tengas cerca: un lápiz, un borrador o una piedrita.", a: "look", p: "objeto", w: 5000},
+      {t: "Tómalo en la mano. ¿Es pesado o liviano?", a: "float", p: "objeto", w: 6000},
+      {t: "¿Es frío o tibio? ¿Liso o rugoso? Pásale los dedos despacio.", a: "float", p: "objeto", w: 8000},
+      {t: "Míralo como si fuera la primera vez: sus colores, sus bordes, sus marcas.", a: "look", p: "objeto", w: 9000},
+      {t: "Si no tienes nada a mano, frota tus manos despacio y siente cómo se calientan.", a: "rub", p: "frotar", w: 8000},
+      {t: "Muy bien. Tu atención está aquí, contigo.", a: "glow", w: 2000}
+    ]
+  },
+  {
+    id: "categorias", icon: "🧩", color: "#dcefff", name: "Juego de categorías",
+    short: "Piensa en listas sencillas: animales, colores, frutas.",
+    para: "Cuando los pensamientos no paran, pensar en una lista sencilla le da a tu mente una tarea tranquila. Así la emoción baja de intensidad poco a poco.",
+    cuando: "Cuando no puedes dejar de pensar en algo que te preocupa o te molesta.",
+    steps: [
+      {t: "Vamos a pensar en listas. No hay respuestas correctas ni incorrectas.", a: "float", w: 1200},
+      {t: "Piensa en cinco animales, uno por uno, sin prisa.", a: "float", p: "sentido", e: "🐢", n: 5, w: 11000},
+      {t: "Ahora, cinco colores que veas cerca de ti.", a: "look", p: "sentido", e: "🎨", n: 5, w: 11000},
+      {t: "Y por último, cinco frutas que te gusten.", a: "float", p: "sentido", e: "🍎", n: 5, w: 11000},
+      {t: "Muy bien. Tu mente se tomó un descanso. Puedes inventar tus propias listas cuando quieras.", a: "glow", w: 2000}
+    ]
+  }
+];
+
+const app = document.querySelector("#app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------------- Sonido de ambiente (sintetizado, sin archivos) ---------------- */
+let pref = {on: true, type: "musica", vol: 50};
+try { Object.assign(pref, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+const savePref = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch (e) {} };
+
+const Amb = {
+  ctx: null, out: null, nodes: [], timer: 0, playing: false, ducked: false,
+  ensure() {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return false;
+    if (!this.ctx) {
+      this.ctx = new C();
+      this.out = this.ctx.createGain(); this.out.gain.value = 0;
+      this.out.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return true;
+  },
+  target() { return this.playing && pref.on ? (pref.vol / 100) * 0.45 * (this.ducked ? 0.4 : 1) : 0; },
+  level(sec = 1.2) {
+    if (!this.ctx) return;
+    const g = this.out.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(this.target(), now + sec);
+  },
+  play() {
+    if (!pref.on || !this.ensure()) { this.playing = true; return; }
+    this.playing = true;
+    if (!this.nodes.length) this.build();
+    this.level(2);
+  },
+  pause() { this.playing = false; this.level(.8); },
+  stop() {
+    this.playing = false; this.level(1.5);
+    const old = this.nodes; this.nodes = []; clearInterval(this.timer);
+    setTimeout(() => old.forEach(n => { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }), 1700);
+  },
+  duck(on) { this.ducked = on; this.level(on ? .5 : 1.5); },
+  noise(kind) {
+    const ctx = this.ctx, len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let last = 0, b = [0, 0, 0];
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === "brown") { last = (last + .02 * w) / 1.02; d[i] = last * 3.2; }
+      else { b[0] = .997 * b[0] + .029 * w; b[1] = .985 * b[1] + .032 * w; b[2] = .95 * b[2] + .048 * w; d[i] = (b[0] + b[1] + b[2] + w * .06) * .9; }
+    }
+    // Funde el final con el inicio para que el ciclo no haga "clic".
+    const f = 2000; for (let i = 0; i < f; i++) { const k = i / f; d[len - f + i] = d[len - f + i] * (1 - k) + d[i] * k; }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopEnd = (len - f) / ctx.sampleRate;
+    return src;
+  },
+  build() {
+    const ctx = this.ctx, mix = ctx.createGain(); mix.connect(this.out); this.nodes.push(mix);
+    const lfo = (param, rate, depth) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g).connect(param); o.start(); this.nodes.push(o, g); };
+    if (pref.type === "lluvia") {
+      const n = this.noise("pink"), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      hp.type = "highpass"; hp.frequency.value = 500; lp.type = "lowpass"; lp.frequency.value = 3200; g.gain.value = .55;
+      n.connect(hp).connect(lp).connect(g).connect(mix); n.start(); lfo(g.gain, .07, .08); this.nodes.push(n, hp, lp, g);
+    } else if (pref.type === "rio") {
+      const n = this.noise("brown"), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      lp.type = "lowpass"; lp.frequency.value = 650; g.gain.value = .8;
+      n.connect(lp).connect(g).connect(mix); n.start(); lfo(lp.frequency, .05, 180); lfo(g.gain, .11, .12); this.nodes.push(n, lp, g);
+    } else {
+      // Música suave: acordes lentos con entrada y salida largas.
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; lp.connect(mix); this.nodes.push(lp);
+      const chords = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392]];
+      let i = 0;
+      const chord = () => {
+        if (!this.ctx) return;
+        const t = ctx.currentTime, notes = chords[i++ % chords.length];
+        notes.forEach((f, j) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = j ? "sine" : "triangle"; o.frequency.value = f / (j ? 1 : 2);
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + 3); g.gain.setValueAtTime(.075, t + 6); g.gain.linearRampToValueAtTime(0, t + 10);
+          o.connect(g).connect(lp); o.start(t); o.stop(t + 10.2);
+        });
+      };
+      chord(); this.timer = setInterval(chord, 7500);
+    }
+  },
+  change() {
+    if (!this.ctx) return;
+    const was = this.playing; this.stop();
+    if (was) setTimeout(() => { if (!this.nodes.length) this.play(); }, 1600);
+  }
+};
+
+/* ---------------- Voz guía (síntesis de voz del navegador, en español) ---------------- */
+let voice = null;
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return;
+  const all = speechSynthesis.getVoices().filter(v => /^es(-|_|$)/i.test(v.lang));
+  const score = v => (/419|MX|US|CO|AR|CL|PE/i.test(v.lang) ? 2 : 0) + (/natural|online|google|neural/i.test(v.name) ? 3 : 0) + (/female|mujer|helena|sabina|dalia|paloma|elvira|laura/i.test(v.name) ? 1 : 0);
+  voice = all.sort((a, b) => score(b) - score(a))[0] || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+/* ---------------- Motor del ejercicio ---------------- */
+let cur = null, idx = 0, state = "idle", token = 0, timers = [];
+const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const $ = s => app.querySelector(s);
+
+function speak(text, done) {
+  const my = token;
+  let finished = false;
+  const end = () => { if (finished || my !== token) return; finished = true; Amb.duck(false); done(); };
+  if (!("speechSynthesis" in window)) { later(end, Math.max(2000, text.length * 70)); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "es-ES";
+  u.rate = .86; u.pitch = 1.05;
+  u.onend = end; u.onerror = end;
+  Amb.duck(true);
+  speechSynthesis.speak(u);
+  later(end, text.length * 110 + 4000); // por si el navegador no avisa que terminó
+}
+
+function setAnim(a, d) {
+  const st = $(".stage");
+  st.style.setProperty("--d", (d || 4000) + "ms");
+  st.removeAttribute("data-anim"); void st.offsetWidth;
+  st.dataset.anim = a === "still0" ? "float" : a || "float";
+}
+
+function propsHTML(s) {
+  const manos = '<span class="mano l"></span><span class="mano r"></span>';
+  switch (s.p) {
+    case "sentido": return `<div class="burbuja"><div class="e" aria-hidden="true">${s.e}</div><span class="num">${s.n}</span><div class="dots">${'<i></i>'.repeat(s.n)}</div></div>`;
+    case "suelo": return '<div class="suelo"></div>';
+    case "suelo-onda": return '<div class="suelo"></div><span class="onda"></span><span class="onda b"></span>';
+    case "suelo-partes": return `<div class="suelo"></div><div class="partes">${["Talón", "Planta", "Dedos"].map((p, i) => `<span class="${i <= s.parte ? "on" : ""}">${p}</span>`).join("")}</div>`;
+    case "cruzadas": return manos;
+    case "golpecitos": return manos + '<span class="mariposa" aria-hidden="true">🦋</span>';
+    case "objeto": return manos + '<span class="objeto" aria-hidden="true">✏️</span>';
+    case "frotar": return manos;
+    case "cuadrado": {
+      const lados = ["Toma aire", "Guarda", "Suelta", "Espera"];
+      const k = s.k;
+      return `<div class="cuadro">${lados.map((l, i) => `<span class="lado s${i}${i === k ? " on" : ""}">${l}</span>`).join("")}</div>` +
+        `<span class="punto ${k >= 0 ? "k" + k : "inicio"}"></span>` + (s.count ? '<span class="cuenta" aria-hidden="true"></span>' : "");
+    }
+    default: return "";
+  }
+}
+
+function paintStep() {
+  const s = cur.steps[idx], total = cur.steps.length;
+  $(".caption").textContent = s.t;
+  $(".bar span").style.width = Math.round((idx + 1) / total * 100) + "%";
+  $(".progress small").textContent = `Paso ${idx + 1} de ${total}`;
+  const props = $(".props");
+  props.dataset.p = s.p || "";
+  props.innerHTML = propsHTML(s);
+  setAnim(s.a, s.d);
+}
+
+function runStep() {
+  token++; clearTimers();
+  const my = token, s = cur.steps[idx];
+  paintStep();
+  let spoke = false, timed = !s.d;
+  const maybe = () => { if (my === token && spoke && timed) next(); };
+  if (s.d) {
+    later(() => { timed = true; maybe(); }, s.d);
+    if (s.count) for (let i = 0; i < s.count; i++) later(() => { const c = $(".cuenta"); if (c) c.textContent = i + 1; }, i * (s.d / s.count) + 50);
+  }
+  speak(s.t, () => {
+    if (s.n) {
+      const dots = [...app.querySelectorAll(".dots i")], gap = (s.w || 6000) / s.n;
+      dots.forEach((d, i) => later(() => d.classList.add("on"), i * gap + gap * .6));
+    }
+    later(() => { spoke = true; maybe(); }, s.w || 0);
+  });
+}
+
+function next() {
+  idx++;
+  if (idx >= cur.steps.length) return finish();
+  runStep();
+}
+
+function setButtons() {
+  const start = $("[data-act=start]"), pause = $("[data-act=pause]"), rep = $("[data-act=repeat]");
+  start.hidden = state !== "idle";
+  pause.hidden = state === "idle" || state === "done";
+  pause.textContent = state === "paused" ? "▶ Continuar" : "⏸ Pausar";
+  pause.classList.toggle("primary", state === "paused");
+  rep.disabled = state === "idle";
+}
+
+function begin() {
+  state = "running"; idx = 0;
+  $(".fin")?.remove();
+  $(".stage").classList.remove("paused");
+  Amb.play();
+  setButtons(); runStep();
+}
+
+function togglePause() {
+  if (state === "running") {
+    state = "paused"; token++; clearTimers();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    $(".stage").classList.add("paused");
+    $(".caption").textContent = "En pausa. Tómate el tiempo que necesites. Cuando quieras, toca «Continuar».";
+    Amb.duck(false); Amb.pause();
+  } else if (state === "paused") {
+    state = "running"; $(".stage").classList.remove("paused");
+    Amb.play(); runStep(); // repite el paso actual desde el inicio
+  }
+  setButtons();
+}
+
+function finish() {
+  state = "done"; token++; clearTimers();
+  $(".progress small").textContent = "¡Terminaste!";
+  Amb.stop(); setButtons();
+  $(".practice").insertAdjacentHTML("beforeend", `<div class="fin" role="status"><strong>Lo hiciste a tu ritmo.</strong> Puedes repetir esta técnica o probar otra cuando quieras.
+    <div class="row"><button type="button" class="primary" data-act="repeat">↺ Repetir</button><button type="button" data-act="back">Elegir otra técnica</button></div></div>`);
+}
+
+function stopAll() {
+  token++; clearTimers(); state = "idle";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  Amb.duck(false); Amb.stop();
+}
+
+/* ---------------- Pantallas ---------------- */
+function menu() {
+  stopAll(); cur = null;
+  document.title = "Técnicas de anclaje · Entre recreos";
+  app.innerHTML = `<section class="hero">
+      <img src="${NUBE}" alt="Nube, la mascota de Entre recreos">
+      <div><h1>Técnicas de anclaje</h1>
+      <p class="sub">Un ancla sostiene al barco cuando hay olas. Estas técnicas te ayudan a volver al aquí y ahora cuando una emoción se siente muy fuerte. Nube te muestra cómo hacerlas. Elige la que quieras, en el orden que quieras.</p></div>
+    </section>
+    <ul class="cards">${TECNICAS.map(t => `<li><button type="button" class="card" data-go="${t.id}" style="--c:${t.color}">
+      <span class="ico" aria-hidden="true">${t.icon}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.short)}</small></span></button></li>`).join("")}</ul>
+    <p class="note">Ninguna técnica es obligatoria. Puedes parar cuando quieras, hacerlas con los ojos abiertos y quedarte solo con las que te sirvan.</p>`;
+}
+
+function tecnica(t) {
+  stopAll(); cur = t;
+  document.title = t.name + " · Técnicas de anclaje";
+  app.innerHTML = `<section class="tec">
+    <div class="tec-head"><button type="button" data-act="back">&larr; Técnicas</button><h1><span aria-hidden="true">${t.icon}</span> ${esc(t.name)}</h1></div>
+    <div class="tec-grid">
+      <aside class="para">
+        <h2>¿Para qué sirve?</h2><p>${esc(t.para)}</p>
+        <h3>¿Cuándo usarla?</h3><p>${esc(t.cuando)}</p>
+        <p class="tip">${esc(t.tip || "Hazlo a tu ritmo. Puedes mantener los ojos abiertos y parar cuando quieras.")}</p>
+      </aside>
+      <div class="practice">
+        <div class="stage" data-anim="float" role="img" aria-label="Nube demuestra la técnica">
+          <figure class="nube"><img src="${NUBE}" alt=""></figure>
+          <div class="props"></div>
+        </div>
+        <p class="caption" aria-live="polite">Cuando quieras, toca «Comenzar». Nube te mostrará cómo se hace y una voz te guiará paso a paso.</p>
+        <div class="progress"><div class="bar" aria-hidden="true"><span></span></div><small>Paso 0 de ${t.steps.length}</small></div>
+        <div class="controls">
+          <button type="button" class="primary" data-act="start">▶ Comenzar</button>
+          <button type="button" data-act="pause" hidden>⏸ Pausar</button>
+          <button type="button" data-act="repeat" disabled>↺ Repetir</button>
+          <button type="button" data-act="back">&larr; Volver</button>
+        </div>
+        <div class="sound">
+          <label><input type="checkbox" id="snd-on" ${pref.on ? "checked" : ""}> Sonido de fondo</label>
+          <label for="snd-type" class="sr">Tipo</label>
+          <select id="snd-type" aria-label="Tipo de sonido de fondo">
+            <option value="musica" ${pref.type === "musica" ? "selected" : ""}>🎵 Música suave</option>
+            <option value="lluvia" ${pref.type === "lluvia" ? "selected" : ""}>🌧️ Lluvia suave</option>
+            <option value="rio" ${pref.type === "rio" ? "selected" : ""}>🏞️ Río tranquilo</option>
+          </select>
+          <label>🔈 <input type="range" id="snd-vol" min="0" max="100" step="5" value="${pref.vol}" aria-label="Volumen del sonido de fondo"> 🔊</label>
+        </div>
+      </div>
+    </div></section>`;
+  app.querySelector("label.sr").remove();
+  setButtons();
+}
+
+function route() {
+  const id = location.hash.replace(/^#/, "");
+  const t = TECNICAS.find(x => x.id === id);
+  t ? tecnica(t) : menu();
+  window.scrollTo(0, 0);
+  app.focus({preventScroll: true});
+}
+
+app.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { location.hash = go.dataset.go; return; }
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === "start") begin();
+  else if (act === "pause") togglePause();
+  else if (act === "repeat") { stopAll(); begin(); }
+  else if (act === "back") { location.hash = ""; }
+});
+app.addEventListener("change", e => {
+  if (e.target.id === "snd-on") { pref.on = e.target.checked; savePref(); if (pref.on && state === "running") Amb.play(); else Amb.level(.6); }
+  if (e.target.id === "snd-type") { pref.type = e.target.value; savePref(); Amb.change(); }
+});
+app.addEventListener("input", e => {
+  if (e.target.id === "snd-vol") { pref.vol = +e.target.value; savePref(); Amb.level(.3); }
+});
+window.addEventListener("hashchange", route);
+document.addEventListener("visibilitychange", () => { if (document.hidden && state === "running") togglePause(); });
+route();
+</script>
+</body>
+</html>

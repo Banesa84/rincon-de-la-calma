@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18233f">
+<meta name="description" content="OVA Emociones en el aula: dos secciones para reconocer, comprender, expresar y regular las emociones (5 a 9 años y 10 a 13 años).">
+<meta name="keywords" content="regulación emocional, educación emocional, primaria, aula multigrado, OVA, Rincón de la Calma">
+<title>Emociones en el aula · OVA</title>
+<link rel="icon" href="assets/icons/app-64.png" type="image/png">
+<style>
+:root{
+  --font:"Nunito","Quicksand",ui-rounded,"Segoe UI Rounded","Segoe UI",system-ui,sans-serif;
+  --ink:#1d2340; --paper:#fffaf3;
+  --azul:#1f6fb5; --azul-d:#0e3f73; --azul-glow:#7fe3ff;
+  --rojo:#c2333f; --rojo-d:#7a1626; --rojo-glow:#ffb36b;
+  --cut:7vw; --ease:cubic-bezier(.22,.9,.3,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);color:var(--ink);background:#10142a;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Barra superior ---------- */
+.top{position:fixed;z-index:20;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,3vw,36px);
+  background:linear-gradient(#0b1024cc,#0b102400);pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:900;font-size:clamp(1rem,1.6vw,1.25rem);letter-spacing:.01em;text-shadow:0 2px 8px #0008}
+.brand__dot{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--azul-glow) 0 50%,var(--rojo-glow) 50% 100%);box-shadow:0 0 14px #fff6}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.nav button,.nav a{display:inline-flex;align-items:center;text-decoration:none;border:1px solid #ffffff55;background:#ffffff1f;color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;font-size:.95rem;min-height:44px;backdrop-filter:blur(6px)}
+.nav button:hover,.nav a:hover{background:#ffffff38}
+
+/* ---------- Portada dividida ---------- */
+.split{position:relative;display:flex;height:100dvh;width:100%}
+.side{position:relative;flex:1;display:flex;align-items:flex-end;min-width:0;color:#fff;text-decoration:none;overflow:hidden;
+  transition:flex .7s var(--ease),filter .7s var(--ease)}
+.side--azul{clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,0 100%);z-index:2}
+.side--rojo{margin-left:calc(var(--cut) * -1);clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%)}
+.split:hover .side,.split:focus-within .side{filter:saturate(.55) brightness(.7)}
+.split .side:hover,.split .side:focus-visible{flex:1.75;filter:none}
+.side:focus-visible{outline:none}
+
+.side__bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.06);transition:transform 1.2s var(--ease)}
+.side:hover .side__bg,.side:focus-visible .side__bg{transform:scale(1)}
+.side--azul .side__bg{background-image:url("assets/fondos/dia.jpg")}
+.side--rojo .side__bg{background-image:url("assets/entre-recreos/poster.webp");background-position:62% center}
+.side__tint{position:absolute;inset:0}
+.side--azul .side__tint{background:
+  radial-gradient(ellipse at 30% 110%,#00d4ff55,transparent 60%),
+  linear-gradient(180deg,#0a2a5ccc 0%,#0d3b7a66 40%,#06204ae6 100%)}
+.side--rojo .side__tint{background:
+  radial-gradient(ellipse at 70% 110%,#ff7a2a55,transparent 60%),
+  linear-gradient(180deg,#4a0b17cc 0%,#7a162666 40%,#3a0610e6 100%)}
+
+/* Partículas: luciérnagas azules y chispas cálidas */
+.fx{position:absolute;inset:0;pointer-events:none}
+.fx i{position:absolute;bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;left:var(--x);opacity:0;animation:rise var(--d) linear var(--w) infinite}
+.side--azul .fx i{background:var(--azul-glow);box-shadow:0 0 10px 3px #7fe3ffaa}
+.side--rojo .fx i{background:var(--rojo-glow);box-shadow:0 0 10px 3px #ff8a3daa;border-radius:40% 60% 50% 50%}
+@keyframes rise{
+  0%{transform:translate(0,0);opacity:0}
+  15%{opacity:.9}
+  50%{transform:translate(var(--dx),-50vh)}
+  100%{transform:translate(0,-105vh);opacity:0}
+}
+
+.side__content{position:relative;z-index:2;width:100%;padding:0 clamp(20px,4vw,64px) clamp(28px,6vh,64px);display:grid;gap:12px;justify-items:start}
+.side--rojo .side__content{padding-left:calc(var(--cut) + clamp(20px,4vw,64px));justify-items:end;text-align:right}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;padding:6px 14px;border-radius:999px;border:1px solid #ffffff66;background:#ffffff22;backdrop-filter:blur(6px)}
+.side--azul .chip{box-shadow:0 0 18px #7fe3ff55}
+.side--rojo .chip{box-shadow:0 0 18px #ffb36b55}
+.side h2{margin:0;font-size:clamp(2rem,4.6vw,4.4rem);line-height:.98;font-weight:900;letter-spacing:-.02em;text-shadow:0 4px 24px #0009}
+.side--azul h2{color:#eafaff}
+.side--rojo h2{color:#fff2ea}
+.side p{margin:0;max-width:34ch;font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.45;font-weight:600;text-shadow:0 2px 10px #000a;
+  max-height:0;opacity:0;transition:max-height .6s var(--ease),opacity .5s}
+.side:hover p,.side:focus-visible p{max-height:12em;opacity:1}
+.go{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem;padding:14px 28px;border-radius:999px;min-height:56px;color:#fff;border:2px solid #fff;transition:transform .3s var(--ease),box-shadow .3s}
+.side--azul .go{background:linear-gradient(180deg,#2f8de0,#1a5fa8);box-shadow:0 0 0 0 #7fe3ff,0 8px 22px #0006}
+.side--rojo .go{background:linear-gradient(180deg,#d9434e,#9d1f2c);box-shadow:0 0 0 0 #ffb36b,0 8px 22px #0006}
+.side:hover .go,.side:focus-visible .go{transform:translateY(-3px)}
+.side--azul:hover .go,.side--azul:focus-visible .go{box-shadow:0 0 28px 4px #7fe3ffaa,0 8px 22px #0006}
+.side--rojo:hover .go,.side--rojo:focus-visible .go{box-shadow:0 0 28px 4px #ffb36baa,0 8px 22px #0006}
+
+.guide{position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 10px 24px #0008);transition:transform 1s var(--ease)}
+.side--azul .guide{width:clamp(130px,17vw,250px);left:clamp(16px,5vw,80px);top:clamp(80px,16vh,170px);animation:bob 4s ease-in-out infinite}
+.side--rojo .guide{width:clamp(140px,16vw,240px);filter:drop-shadow(0 0 18px #ffb36baa) drop-shadow(0 10px 20px #0007);right:clamp(16px,4vw,70px);top:clamp(80px,15vh,170px);animation:bob 4.6s ease-in-out .6s infinite}
+@keyframes bob{50%{translate:0 -10px}}
+
+/* Costura central brillante */
+.seam{position:absolute;z-index:3;top:0;bottom:0;left:50%;width:3px;transform:translateX(-50%) skewX(calc(var(--cut) * 0 + -3.9deg));
+  background:linear-gradient(#7fe3ff,#fff 50%,#ffb36b);box-shadow:0 0 18px 4px #ffffff66;pointer-events:none;transition:left .7s var(--ease);display:none}
+.pick{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;color:#fff;transition:opacity .4s}
+.pick strong{display:block;font-size:clamp(1rem,1.5vw,1.3rem);font-weight:900;padding:10px 20px;border-radius:999px;
+  background:linear-gradient(90deg,#1a5fa8ee,#9d1f2cee);border:2px solid #fff;box-shadow:0 0 30px #ffffff55}
+.split:hover .pick,.split:focus-within .pick{opacity:0}
+
+/* ---------- Ventanas (presentación, uso, autoevaluación, créditos) ---------- */
+dialog{width:min(860px,94vw);max-height:88dvh;border:0;border-radius:26px;padding:0;color:var(--ink);background:var(--paper);box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:#0b1024b3;backdrop-filter:blur(4px)}
+.dlg{display:flex;flex-direction:column;max-height:88dvh}
+.dlg__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-bottom:1px solid #e7dccb;
+  background:linear-gradient(90deg,#e4f3ff,#ffe9e3);border-radius:26px 26px 0 0}
+.dlg__head h2{margin:0;font-size:1.4rem}
+.close{border:0;background:#fff;border-radius:50%;width:46px;height:46px;font-size:1.4rem;font-weight:900;box-shadow:0 2px 8px #0002}
+.dlg__body{padding:20px 26px 26px;overflow:auto;line-height:1.55}
+.dlg__body h3{margin:20px 0 6px;font-size:1.1rem}
+.dlg__body h3:first-child{margin-top:0}
+.dlg__body p,.dlg__body ul,.dlg__body ol{margin:0 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border-radius:18px;padding:14px 16px}
+.box--azul{background:#e4f2ff;border:2px solid #9cc8ef}
+.box--rojo{background:#ffeae6;border:2px solid #f0aaa3}
+.box h3{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #e7dccb}
+th{width:32%;color:#4d4560}
+.refs li{margin-bottom:8px}
+.note{font-size:.9rem;color:#5b5368;background:#f4eee4;border-radius:12px;padding:10px 12px}
+
+/* Autoevaluación */
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;border-radius:14px;padding:12px;font-weight:900;border:2px solid transparent;background:#efe8dc;min-height:52px}
+.tabs button[aria-selected="true"].t-azul{background:#1f6fb5;color:#fff}
+.tabs button[aria-selected="true"].t-rojo{background:#c2333f;color:#fff}
+.q{border-radius:16px;background:#fff;border:1px solid #e7dccb;padding:12px 14px;margin-bottom:10px}
+.q p{font-weight:800;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{border-radius:999px;border:2px solid #d9cfbf;background:#fff;padding:8px 14px;min-height:48px;font-weight:800}
+.opts button[aria-pressed="true"]{border-color:#2a9272;background:#dff5ec}
+.opts .em{font-size:1.3rem;margin-right:4px}
+.result{margin-top:12px;border-radius:16px;padding:14px 16px;background:#dff5ec;border:2px solid #9fd8c1;font-weight:700}
+.btn{border:0;border-radius:999px;padding:12px 22px;min-height:50px;font-weight:900;color:#fff;background:linear-gradient(180deg,#2a9272,#1c6e55)}
+
+/* ---------- Pantallas pequeñas: una sección arriba y otra abajo ---------- */
+@media (max-width:760px),(max-aspect-ratio:3/4){
+  body{overflow:auto}
+  .top{position:sticky;background:#0b1024}
+  .nav button,.nav a{padding:7px 12px;font-size:.85rem;min-height:40px}
+  .split{flex-direction:column;height:auto;min-height:calc(100dvh - 64px)}
+  .side{min-height:46dvh;flex:1 1 50%}
+  .side--azul,.side--rojo{clip-path:none;margin:0}
+  .side--rojo .side__content{padding-left:clamp(20px,4vw,64px);justify-items:start;text-align:left}
+  .side p{max-height:none;opacity:1}
+  .split:hover .side,.split:focus-within .side{filter:none}
+  .split .side:hover,.split .side:focus-visible{flex:1 1 50%}
+  .pick{display:none}
+  .side--azul .guide{top:16px;left:auto;right:16px;width:120px}
+  .side--rojo .guide{top:16px;width:100px}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .fx,.guide{animation:none!important}
+  .fx{display:none}
+  .side,.side__bg,.side p{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="brand__dot" aria-hidden="true"></span><span>Emociones en el aula · OVA</span></div>
+  <nav class="nav" aria-label="Información del OVA">
+    <button type="button" data-open="dlg-presentacion">Presentación</button>
+    <button type="button" data-open="dlg-uso">¿Cómo se usa?</button>
+    <button type="button" data-open="dlg-auto">¿Qué aprendí?</button>
+    <button type="button" data-open="dlg-creditos">Créditos</button>
+    <a href="votemos.html">🗳️ Votemos en el aula</a>
+  </nav>
+</header>
+
+<main class="split" aria-label="Elige una sección">
+  <a class="side side--azul" href="rincon.html" aria-label="Sección 1, de 5 a 9 años: El Rincón de la Calma. Entrar.">
+    <div class="side__bg" aria-hidden="true"></div>
+    <div class="side__tint" aria-hidden="true"></div>
+    <div class="fx" aria-hidden="true"></div>
+    <img class="guide" src="assets/mascota/frames/hello.png" alt="">
+    <div class="side__content">
+      <span class="chip">Sección 1 · 5 a 9 años</span>
+      <h2>El Rincón<br>de la Calma</h2>
+      <p>Juega con Nubi: conoce las emociones, adivina qué siente, mide qué tan grande es y respira en la zona de calma.</p>
+      <span class="go" aria-hidden="true">Entrar ➜</span>
+    </div>
+  </a>
+
+  <a class="side side--rojo" href="entre-recreos.html" aria-label="Sección 2, de 10 a 13 años: Entre recreos. Entrar.">
+    <div class="side__bg" aria-hidden="true"></div>
+    <div class="side__tint" aria-hidden="true"></div>
+    <div class="fx" aria-hidden="true"></div>
+    <img class="guide" src="assets/entre-recreos/nube.webp" alt="">
+    <div class="side__content">
+      <span class="chip">Sección 2 · 10 a 13 años</span>
+      <h2>Entre<br>recreos</h2>
+      <p>Vive situaciones del aula y del recreo, decide qué hacer cuando las emociones entran en escena y mira qué pasa con Nube.</p>
+      <span class="go" aria-hidden="true">Entrar ➜</span>
+    </div>
+  </a>
+
+  <div class="pick" aria-hidden="true"><strong>Elige tu camino</strong></div>
+</main>
+
+<!-- ============ Presentación y objetivos ============ -->
+<dialog id="dlg-presentacion" aria-labelledby="t-pres">
+  <div class="dlg">
+    <div class="dlg__head"><h2 id="t-pres">Presentación y objetivos</h2><button class="close" type="button" data-close aria-label="Cerrar">✕</button></div>
+    <div class="dlg__body">
+      <h3>Tema</h3>
+      <p>Regulación emocional en estudiantes de primaria mediante la implementación del Rincón de la Calma como estrategia pedagógica en un aula multigrado rural.</p>
+      <h3>Objetivo de aprendizaje</h3>
+      <p>Que cada estudiante reconozca sus emociones, comprenda las de otras personas, las exprese con palabras y use estrategias para regularlas en situaciones de la vida escolar.</p>
+      <h3>Metodología</h3>
+      <p>Se busca que el niño identifique algunas emociones que han estado presentes en su vida escolar y que, a través del espacio llamado «El Rincón de la Calma», aprenda formas de expresarlas y regularlas. El OVA tiene dos secciones, que están en este menú:</p>
+      <div class="two">
+        <div class="box box--azul">
+          <h3>Sección 1 · 5 a 9 años</h3>
+          <p><strong>El Rincón de la Calma.</strong> Es la más interactiva y llamativa: un personaje guía (Nubi), imágenes, voz, sonidos y juegos cortos.</p>
+          <ul><li>Conoce las emociones</li><li>¿Qué siente Nubi?</li><li>¿Qué tan grande es?</li><li>Zona de calma (respiración)</li></ul>
+        </div>
+        <div class="box box--rojo">
+          <h3>Sección 2 · 10 a 13 años</h3>
+          <p><strong>Entre recreos.</strong> Presenta casos que ocurren dentro del aula y en el recreo. El estudiante decide qué acción tomar y ve sus consecuencias.</p>
+          <ul><li>6 capítulos, 5 decisiones cada uno</li><li>Alegría, frustración, orgullo, tristeza, entusiasmo y enojo</li><li>Retroalimentación de Nube</li></ul>
+        </div>
+      </div>
+      <h3>Duración sugerida</h3>
+      <p>Sección 1: de 20 a 30 minutos por sesión. Sección 2: un capítulo por sesión (unos 10 a 15 minutos), seguido de una conversación en grupo.</p>
+      <p class="note">Es un recurso educativo, no terapéutico: no diagnostica ni clasifica emociones como buenas o malas. Se puede salir de cualquier actividad en todo momento.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ Uso ============ -->
+<dialog id="dlg-uso" aria-labelledby="t-uso">
+  <div class="dlg">
+    <div class="dlg__head"><h2 id="t-uso">¿Cómo se usa?</h2><button class="close" type="button" data-close aria-label="Cerrar">✕</button></div>
+    <div class="dlg__body">
+      <ol>
+        <li>Abre <strong>index.html</strong> con doble clic. No necesita internet.</li>
+        <li>Elige la sección según la edad: <strong>azul</strong> para 5 a 9 años, <strong>roja</strong> para 10 a 13 años.</li>
+        <li>Activa el sonido: las dos secciones leen los textos en voz alta.</li>
+        <li>Para volver a esta portada usa el botón <strong>«Menú del OVA»</strong> de cada sección.</li>
+        <li>Al terminar, abre <strong>«¿Qué aprendí?»</strong> para la autoevaluación y conversen en grupo.</li>
+      </ol>
+      <h3>En el aula multigrado</h3>
+      <ul>
+        <li>Los mayores pueden trabajar Entre recreos mientras los menores juegan en El Rincón de la Calma, o formar parejas mixtas.</li>
+        <li>Con todo el grupo, usen <strong>«Votemos en el aula»</strong> en el proyector o el tablero: cada grupo vota con tarjetas de colores y explica su opción.</li>
+        <li>Después de cada actividad pregunten: «¿Te ha pasado algo parecido?». Nadie está obligado a contar experiencias personales.</li>
+        <li>El docente registra lo observado en la guía de observación y el diario de campo; el OVA no guarda respuestas.</li>
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ Autoevaluación ============ -->
+<dialog id="dlg-auto" aria-labelledby="t-auto">
+  <div class="dlg">
+    <div class="dlg__head"><h2 id="t-auto">¿Qué aprendí?</h2><button class="close" type="button" data-close aria-label="Cerrar">✕</button></div>
+    <div class="dlg__body">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="t-azul" aria-selected="true" data-tab="peques">5 a 9 años</button>
+        <button type="button" role="tab" class="t-rojo" aria-selected="false" data-tab="grandes">10 a 13 años</button>
+      </div>
+      <div id="auto-list"></div>
+      <button type="button" class="btn" id="auto-done">Terminar</button>
+      <div class="result" id="auto-result" hidden></div>
+      <p class="note" style="margin-top:12px">Esta autoevaluación no tiene nota y no se guarda. Sirve para pensar y conversar.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ Créditos, metadatos y referencias ============ -->
+<dialog id="dlg-creditos" aria-labelledby="t-cred">
+  <div class="dlg">
+    <div class="dlg__head"><h2 id="t-cred">Créditos y referencias</h2><button class="close" type="button" data-close aria-label="Cerrar">✕</button></div>
+    <div class="dlg__body">
+      <h3>Ficha del OVA</h3>
+      <table>
+        <tr><th scope="row">Título</th><td>Emociones en el aula: El Rincón de la Calma y Entre recreos</td></tr>
+        <tr><th scope="row">Sección 1</th><td>El Rincón de la Calma — Banesa Velásquez Santacruz y Diana Marcela Muñoz Bolaños</td></tr>
+        <tr><th scope="row">Sección 2</th><td>Entre recreos — <em>[nombre de la autora]</em></td></tr>
+        <tr><th scope="row">Institución</th><td>Universidad de Nariño · Maestría en Docencia Universitaria · 2026</td></tr>
+        <tr><th scope="row">Población</th><td>Estudiantes de básica primaria de 5 a 13 años (aula multigrado rural)</td></tr>
+        <tr><th scope="row">Área</th><td>Educación emocional, como eje transversal</td></tr>
+        <tr><th scope="row">Idioma</th><td>Español</td></tr>
+        <tr><th scope="row">Formato</th><td>HTML5, funciona sin internet en computador o tableta</td></tr>
+        <tr><th scope="row">Palabras clave</th><td>regulación emocional, emociones, convivencia, aula multigrado, primaria, Rincón de la Calma</td></tr>
+        <tr><th scope="row">Versión</th><td>1.0 · diciembre de 2026</td></tr>
+        <tr><th scope="row">Privacidad</th><td>No guarda nombres reales, respuestas ni emociones de los estudiantes.</td></tr>
+      </table>
+      <h3>Referencias</h3>
+      <ul class="refs">
+        <li>Menjura Escobar, M. I. y Franco Cárdenas, B. E. (2022). Manifestaciones de la autorregulación emocional en niños y niñas de educación inicial. <em>Tempus Psicológico, 5</em>(2), 49–64.</li>
+        <li>Mesa Expósito, J. (2021). <em>El rincón de la calma: Programa para la mejora de la inteligencia emocional y la convivencia en educación primaria</em>. Desclée De Brouwer.</li>
+        <li>Restrepo Gómez, B. (2002). Una variante pedagógica de la investigación-acción educativa. <em>Revista Iberoamericana de Educación, 29</em>(1), 1–10.</li>
+        <li>Rivero, M. I. y Casari, L. M. (2022). La evaluación de la autorregulación emocional infantil. <em>Acta Psiquiátrica y Psicológica de América Latina, 68</em>(2), 125–130.</li>
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+// Partículas decorativas (se desactivan con «reducir movimiento»)
+(function () {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".fx").forEach(function (fx) {
+    var html = "";
+    for (var i = 0; i < 22; i++) {
+      var s = (Math.random() * 5 + 3).toFixed(1);
+      html += '<i style="--x:' + (Math.random() * 96).toFixed(1) + '%;--s:' + s + 'px;--d:' +
+        (Math.random() * 8 + 9).toFixed(1) + 's;--w:-' + (Math.random() * 14).toFixed(1) + 's;--dx:' +
+        (Math.random() * 60 - 30).toFixed(0) + 'px"></i>';
+    }
+    fx.innerHTML = html;
+  });
+})();
+
+// Ventanas
+document.querySelectorAll("[data-open]").forEach(function (b) {
+  b.addEventListener("click", function () { document.getElementById(b.dataset.open).showModal(); });
+});
+document.querySelectorAll("dialog").forEach(function (d) {
+  d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+});
+
+// Autoevaluación (sin puntaje y sin guardar nada)
+var preguntas = {
+  peques: [
+    "Puedo decir el nombre de una emoción.",
+    "Sé en qué parte del cuerpo siento una emoción.",
+    "Puedo contar qué tan grande es lo que siento.",
+    "Conozco una forma de calmarme, como respirar con Nubi."
+  ],
+  grandes: [
+    "Reconozco qué emoción aparece en una situación del aula o del recreo.",
+    "Puedo hacer una pausa antes de responder cuando siento enojo o frustración.",
+    "Sé acompañar a un compañero o pedir ayuda con respeto.",
+    "Puedo proponer un acuerdo cuando hay ideas distintas en el grupo."
+  ]
+};
+var opciones = [["😊", "Sí"], ["🙂", "Un poco"], ["🌱", "Todavía no"]];
+var tab = "peques";
+var lista = document.getElementById("auto-list");
+var res = document.getElementById("auto-result");
+function pintar() {
+  res.hidden = true;
+  lista.innerHTML = preguntas[tab].map(function (q, i) {
+    return '<div class="q"><p>' + q + '</p><div class="opts">' + opciones.map(function (o, j) {
+      return '<button type="button" aria-pressed="false" data-q="' + i + '" data-o="' + j + '"><span class="em" aria-hidden="true">' + o[0] + '</span>' + o[1] + '</button>';
+    }).join("") + '</div></div>';
+  }).join("");
+}
+lista.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+});
+document.querySelectorAll("[data-tab]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    tab = b.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === b); });
+    pintar();
+  });
+});
+document.getElementById("auto-done").addEventListener("click", function () {
+  var todavia = lista.querySelectorAll('[data-o="2"][aria-pressed="true"]').length;
+  res.textContent = todavia
+    ? "¡Gracias por pensarlo con calma! Lo que marcaste con «Todavía no» es algo para seguir practicando juntos. Puedes conversarlo con tu docente."
+    : "¡Gracias por pensarlo con calma! Cuéntale a tu docente o a un compañero qué actividad te ayudó más.";
+  res.hidden = false;
+});
+pintar();
+</script>
+</body>
+</html>

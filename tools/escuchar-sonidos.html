@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sonidos de El Rincón de la Calma</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #fffdf8; color: #263a4a; margin: 0; padding: 24px; }
+    h1 { font-size: 1.6rem; margin: 0 0 4px; }
+    p { margin: 0 0 24px; color: #435869; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; max-width: 960px; }
+    button {
+      font: inherit; text-align: left; padding: 12px 16px; min-height: 64px; cursor: pointer;
+      border: 2px solid rgba(38, 58, 74, .16); border-radius: 20px; background: #fff;
+    }
+    button b { display: block; }
+    button span { font-size: .9em; color: #435869; }
+    button[aria-pressed="true"] { background: #f3eefd; border-color: #a28bd8; }
+  </style>
+</head>
+<body>
+  <h1>Sonidos de la app</h1>
+  <p>Toca cada botón para escucharlo. Se recomienda probar con audífonos y con el volumen bajo.</p>
+  <div class="grid" id="grid"></div>
+
+  <script src="../js/audio.js"></script>
+  <script>
+    const SOUNDS = [
+      ['select', 'Tocar', 'Toque de madera con brillo de kalimba'],
+      ['confirm', 'Confirmar', 'Dos notas de kalimba que suben'],
+      ['correct', 'Acierto', 'Arpegio de kalimba y una burbuja'],
+      ['gentle', 'Pensar otra vez', 'Nota neutra y amable, nunca un error'],
+      ['celebrate', 'Celebrar', 'Arpegio largo y lluvia de gotitas'],
+      ['transition', 'Cambio de pantalla', 'Roce de página de cuento'],
+      ['poke', 'Tocar a Nubi', 'Burbuja «blup»'],
+      ['key', 'Teclado 1–5', 'Una nota por número', [1, 2, 3, 4, 5]],
+      ['inhale', 'Inhalar (4 s)', 'Aire que entra', [4]],
+      ['exhale', 'Exhalar (4 s)', 'Aire que sale', [4]],
+      ['nubi', 'Nubi saluda', '«mu-bí»: al llegar a una pantalla', ['hello']],
+      ['nubi', 'Nubi se ríe', '«ji-ji-ji»: al tocar a Nubi', ['giggle']],
+      ['nubi', 'Nubi piensa', '«mmm-hm»: en «¿Qué siente Nubi?»', ['think']],
+      ['nubi', 'Nubi celebra', '«u-pí-i»: al terminar una actividad', ['cheer']]
+    ];
+    const grid = document.getElementById('grid');
+    SOUNDS.forEach(function (s) {
+      const b = document.createElement('button');
+      b.innerHTML = '<b>' + s[1] + '</b><span>' + s[2] + '</span>';
+      b.onclick = function () {
+        RC.Audio.unlock();
+        if (s[0] === 'key') s[3].forEach(function (n, i) { setTimeout(function () { RC.Audio.play('key', n); }, i * 450); });
+        else RC.Audio.play.apply(null, [s[0]].concat(s[3] || []));
+      };
+      grid.appendChild(b);
+    });
+    // Paisajes de fondo: solo suena uno a la vez, con fundido cruzado
+    const SCENES = [
+      ['day', 'Fondo: brisa y aves', 'Bienvenida, menú y guía. Los pájaros llegan cada 9 a 20 s.'],
+      ['focus', 'Fondo: brisa baja', 'Actividades. Casi imperceptible, para no distraer.'],
+      ['calm', 'Fondo: lluvia suave', 'Rincón de la calma.']
+    ];
+    const sceneBtns = [];
+    SCENES.forEach(function (s) {
+      const b = document.createElement('button');
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<b>' + s[1] + '</b><span>' + s[2] + ' Toca otra vez para apagar.</span>';
+      b.onclick = function () {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        sceneBtns.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', String(on));
+        RC.Audio.setAmbientEnabled(true); RC.Audio.unlock(); RC.Audio.scene(on ? s[0] : null);
+      };
+      sceneBtns.push(b); grid.appendChild(b);
+    });
+    // Simula «Escuchar» durante 4 s para oír cómo baja el fondo
+    const duck = document.createElement('button');
+    duck.innerHTML = '<b>Probar «Escuchar»</b><span>El fondo baja 4 s, como cuando habla la voz, y luego vuelve.</span>';
+    duck.onclick = function () {
+      document.dispatchEvent(new CustomEvent('rc:speech', { detail: { speaking: true } }));
+      setTimeout(function () { document.dispatchEvent(new CustomEvent('rc:speech', { detail: { speaking: false } })); }, 4000);
+    };
+    grid.appendChild(duck);
+  </script>
+</body>
+</html>
